@@ -4,65 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mes révisions</title>
-<meta name="claude:search" content="Page de révisions pour une élève de primaire, utilisable sur tablette, avec un jeu par leçon. Première leçon : les unités de masse (kg, hg, dag, g, dg, cg, mg, quintal, tonne) pour un enfant de primaire, utilisable sur tablette. Trois étapes : relier les noms aux abréviations, convertir, puis additionner des masses. Correction immédiate et score final. Style coloré, gros boutons tactiles.">
+<meta name="claude:search" content="Jeu de révisions pour une élève de primaire, sur tablette. Chaque bonne réponse sur les unités de masse permet d'attraper l'un des sept Grammons, des petites créatures inventées dont la taille dépend de l'unité. Relier, convertir, calculer, avec correction immédiate, étoiles et collection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* Plan : fond clair bleuté, accent bleu pour l'action, vert/rouge pour juste/faux, gros boutons tactiles, une colonne centrée */
+/* Plan : univers de jeu clair et vif (ciel bleu, jaune soleil), contours épais bleu nuit, boutons à relief, créatures originales. Un seul thème volontaire. */
 :root{
-  --bg:#eef5fb; --card:#ffffff; --ink:#17324d; --muted:#5b7389; --line:#c9d9e8;
-  --accent:#2563c9; --accent-ink:#ffffff; --good:#1f8a4c; --good-bg:#dff3e6; --bad:#c23b2e; --bad-bg:#fbe3df; --sel:#fff2c2;
+  --ink:#1b2a4e; --sky1:#a9dcff; --sky2:#e6fbe0; --card:#ffffff; --muted:#566384; --line:#cdd8ec;
+  --sun:#ffcb2f; --sun-d:#e0a800; --blue:#2f6fe0; --good:#1f9a55; --good-bg:#d9f6e4; --bad:#d0382b; --bad-bg:#ffe1dc; --sel:#fff0b3;
   --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Nunito","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1b29; --card:#172638; --ink:#e6eef7; --muted:#9db2c7; --line:#2c425a;
-    --accent:#6aa3ff; --accent-ink:#0b1a2b; --good:#6fd39a; --good-bg:#16382a; --bad:#ff8f84; --bad-bg:#3d1f1c; --sel:#4a4018;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0f1b29; --card:#172638; --ink:#e6eef7; --muted:#9db2c7; --line:#2c425a;
-  --accent:#6aa3ff; --accent-ink:#0b1a2b; --good:#6fd39a; --good-bg:#16382a; --bad:#ff8f84; --bad-bg:#3d1f1c; --sel:#4a4018;
-  color-scheme:dark;
-}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.15rem;line-height:1.4;-webkit-tap-highlight-color:transparent}
-h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 100%) fixed;color:var(--ink);font-family:var(--body);font-weight:600;font-size:1.15rem;line-height:1.4;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:760px;margin:0 auto;padding:16px}
+.wrap{max-width:780px;margin:0 auto;padding:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.top h1{font-size:2rem;font-weight:800}
-.btn{font-family:var(--body);font-weight:800;font-size:1.15rem;min-height:56px;padding:0 22px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn:focus-visible,.pick:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top h1{font-size:2.2rem;font-weight:800;color:var(--ink);text-shadow:0 3px 0 #fff}
 .tb{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--body);font-weight:800;font-size:1.15rem;min-height:56px;padding:0 22px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--sun)}
 .btn[hidden],.steps[hidden]{display:none}
-.lessons{display:grid;gap:12px}
-.lesson{font-family:var(--body);text-align:left;min-height:84px;padding:12px 18px;border-radius:16px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.lesson b{font-family:var(--display);font-size:1.5rem}
-.lesson span{color:var(--muted);font-weight:700}
-.btn[disabled]{opacity:.45;cursor:default}
-.steps{display:flex;gap:8px;margin:4px 0 14px}
-.steps span{flex:1;height:10px;border-radius:6px;background:var(--line)}
+.btn:focus-visible,.pick:focus-visible,.lesson:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.steps{display:flex;gap:8px;margin:6px 0 16px}
+.steps span{flex:1;height:14px;border-radius:8px;background:#fff;border:3px solid var(--ink)}
 .steps span.done{background:var(--good)}
-.steps span.now{background:var(--accent)}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
-.card h2{font-size:1.5rem;font-weight:800;margin-bottom:4px}
-.hint{color:var(--muted);margin:0 0 14px}
-.memo{margin-bottom:14px}
+.steps span.now{background:var(--sun)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+.card h2{font-size:1.55rem;font-weight:800;margin-bottom:4px}
+.hint{color:var(--muted);margin:0 0 14px;font-weight:700}
+.memo{margin-bottom:16px}
 .memo[hidden]{display:none}
 .memo table{border-collapse:collapse;width:100%;text-align:center;font-weight:800}
-.memo th,.memo td{border:2px solid var(--line);padding:8px 4px}
-.memo th{background:var(--line);color:var(--ink)}
-.memo p{margin:10px 0 0;font-weight:700}
+.memo th,.memo td{border:2px solid var(--ink);padding:8px 4px}
+.memo th{background:var(--sun)}
+.memo p{margin:10px 0 0;font-weight:800}
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.hero p{margin:0;font-weight:800;font-size:1.2rem}
+.stars{display:inline-block;background:var(--sun);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-weight:800}
+.lessons{display:grid;gap:12px;margin:12px 0}
+.lesson{font-family:var(--body);text-align:left;min-height:88px;padding:12px 18px;border-radius:18px;border:3px solid var(--ink);background:var(--sun);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:0 5px 0 var(--ink)}
+.lesson:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.lesson b{font-family:var(--display);font-size:1.6rem}
+.lesson span{font-weight:800}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.pc{background:#f4f8ff;border:3px solid var(--ink);border-radius:16px;padding:8px 6px 10px;text-align:center}
+.pc.off{background:#e8edf6}
+.pc .pet{width:100%;max-width:96px;height:auto;display:block;margin:0 auto}
+.pc b{display:block;font-family:var(--display);font-size:1.05rem;line-height:1.1}
+.pc small{display:block;color:var(--muted);font-weight:800}
+.note{margin:12px 0 0;color:var(--muted);font-weight:700}
 </style>
 <div class="wrap">
   <div class="top">
@@ -84,32 +83,77 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
 <style>
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0}
-.pick{font-family:var(--body);font-weight:800;font-size:1.2rem;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 10px}
-.pick.sel{background:var(--sel);border-color:var(--accent)}
-.pick.ok{background:var(--good-bg);border-color:var(--good);color:var(--good);cursor:default}
+.pick{font-family:var(--body);font-weight:800;font-size:1.2rem;min-height:60px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;padding:0 10px;box-shadow:0 4px 0 var(--ink)}
+.pick.sel{background:var(--sel);transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.pick.ok{background:var(--good-bg);border-color:var(--good);color:var(--good);box-shadow:none;cursor:default}
 .pick.no{animation:shake .35s;background:var(--bad-bg);border-color:var(--bad)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 .count{margin:14px 0 0;font-weight:800;color:var(--muted)}
-.q{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 0;border-bottom:2px dashed var(--line)}
+.caught{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;background:var(--sel);border:3px solid var(--ink);border-radius:18px;min-height:96px}
+.caught .pet{width:80px;height:80px;flex:none;animation:pop .45s}
+.caught b{font-family:var(--display);font-size:1.4rem;display:block;line-height:1.1}
+.caught[hidden]{display:none}
+.q{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 0;border-bottom:3px dashed var(--line)}
 .q:last-of-type{border-bottom:0}
 .q .txt{font-weight:800;font-size:1.3rem;min-width:0}
-.q input{width:9.5rem;min-height:56px;font-family:var(--body);font-weight:800;font-size:1.4rem;text-align:right;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.q input{width:9.5rem;min-height:56px;font-family:var(--body);font-weight:800;font-size:1.4rem;text-align:right;padding:0 12px;border:3px solid var(--ink);border-radius:14px;background:#f4f8ff;color:var(--ink)}
 .q .u{font-weight:800;font-size:1.3rem}
 .q .res{font-weight:800;flex-basis:100%}
 .q.ok input{border-color:var(--good);background:var(--good-bg)}
 .q.ok .res{color:var(--good)}
 .q.no input{border-color:var(--bad);background:var(--bad-bg)}
 .q.no .res{color:var(--bad)}
-.actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
 .final{text-align:center}
-.final .big{font-family:var(--display);font-weight:800;font-size:3.4rem;margin:6px 0}
-.final ul{list-style:none;padding:0;margin:12px auto;max-width:340px;text-align:left;font-weight:800}
-.final li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dashed var(--line)}
+.final .big{font-family:var(--display);font-weight:800;font-size:3.6rem;margin:6px 0}
+.final ul{list-style:none;padding:0;margin:12px auto;max-width:360px;text-align:left;font-weight:800}
+.final li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:3px dashed var(--line)}
 @media (max-width:420px){.cols{gap:10px 12px}.pick{font-size:1.05rem}}
 </style>
 <script>
 (function(){
-  var NAMES=[['kilogramme','kg'],['hectogramme','hg'],['décagramme','dag'],['gramme','g'],['décigramme','dg'],['centigramme','cg'],['milligramme','mg']];
+  /* Les 7 Grammons : créatures inventées, plus l'unité est grande, plus la créature est grande */
+  var INK='#1b2a4e';
+  var UNITS=[
+    {k:'kg',name:'kilogramme',pet:'Kilox',color:'#4f8cff',scale:1,feat:'horns'},
+    {k:'hg',name:'hectogramme',pet:'Hectou',color:'#9b6bff',scale:.88,feat:'ears'},
+    {k:'dag',name:'décagramme',pet:'Décaro',color:'#34c27a',scale:.77,feat:'leaf'},
+    {k:'g',name:'gramme',pet:'Grammou',color:'#ffc83a',scale:.66,feat:'antenna'},
+    {k:'dg',name:'décigramme',pet:'Décibi',color:'#ff8a3d',scale:.56,feat:'tail'},
+    {k:'cg',name:'centigramme',pet:'Centilu',color:'#ff6fa5',scale:.47,feat:'spikes'},
+    {k:'mg',name:'milligramme',pet:'Millie',color:'#27c6c0',scale:.38,feat:'bow'}
+  ];
+  function byK(k){for(var i=0;i<UNITS.length;i++)if(UNITS[i].k===k)return UNITS[i];}
+  function st(w){return ' stroke="'+INK+'" stroke-width="'+(w||3.5)+'" stroke-linejoin="round" stroke-linecap="round"';}
+  function creature(u,locked){
+    var c=locked?'#c9d2e3':u.color, f='';
+    if(!locked){
+      if(u.feat==='horns')f='<path d="M30 40 L24 14 L46 32 Z" fill="#fff"'+st()+'/><path d="M70 40 L76 14 L54 32 Z" fill="#fff"'+st()+'/>';
+      if(u.feat==='ears')f='<ellipse cx="29" cy="32" rx="8" ry="15" transform="rotate(-20 29 32)" fill="'+c+'"'+st()+'/><ellipse cx="71" cy="32" rx="8" ry="15" transform="rotate(20 71 32)" fill="'+c+'"'+st()+'/>';
+      if(u.feat==='leaf')f='<path d="M50 34 Q48 14 66 8 Q70 28 50 34 Z" fill="#7ee39a"'+st()+'/>';
+      if(u.feat==='antenna')f='<path d="M50 34 L50 15"'+st()+' fill="none"/><circle cx="50" cy="11" r="6" fill="#fff"'+st()+'/>';
+      if(u.feat==='tail')f='<path d="M78 72 Q99 68 92 42" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/><path d="M78 72 Q99 68 92 42" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>';
+      if(u.feat==='spikes')f='<path d="M32 38 L36 18 L44 32 L50 14 L56 32 L64 18 L68 38 Z" fill="'+c+'"'+st()+'/>';
+      if(u.feat==='bow')f='<path d="M50 32 L33 20 L33 42 Z" fill="#ff5d73"'+st()+'/><path d="M50 32 L67 20 L67 42 Z" fill="#ff5d73"'+st()+'/><circle cx="50" cy="32" r="5" fill="#ff5d73"'+st()+'/>';
+    }
+    var face;
+    if(locked){face='<text x="50" y="72" font-size="38" font-weight="800" fill="#fff" text-anchor="middle" font-family="Baloo 2, sans-serif">?</text>';}
+    else{face='<ellipse cx="50" cy="69" rx="17" ry="13" fill="#fff" opacity=".4"/>'
+      +'<circle cx="39" cy="55" r="5" fill="'+INK+'"/><circle cx="61" cy="55" r="5" fill="'+INK+'"/>'
+      +'<circle cx="40.6" cy="53.3" r="1.8" fill="#fff"/><circle cx="62.6" cy="53.3" r="1.8" fill="#fff"/>'
+      +'<circle cx="29" cy="65" r="5" fill="#ff8fa3" opacity=".75"/><circle cx="71" cy="65" r="5" fill="#ff8fa3" opacity=".75"/>'
+      +'<path d="M43 66 Q50 74 57 66" fill="none"'+st(3)+'/>';}
+    return '<svg class="pet" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 94) scale('+u.scale+') translate(-50 -94)">'+f
+      +'<ellipse cx="50" cy="62" rx="31" ry="29" fill="'+c+'"'+st()+'/>'+face+'</g></svg>';
+  }
+
+  /* sauvegarde locale : collection et étoiles (facultatif, sans effet si indisponible) */
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var caughtSet=load('rev_team',{});
+  var totalStars=load('rev_stars',0);
+
   var app=document.getElementById('app');
   var stepsWrap=document.getElementById('steps');
   var stepsEl=stepsWrap.children;
@@ -119,8 +163,8 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
   function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function fmt(n){return n.toLocaleString('fr-FR');}
+  function nbCaught(){return Object.keys(caughtSet).length;}
 
-  /* rappel */
   var memoBtn=document.getElementById('memoBtn'), memo=document.getElementById('memo');
   memoBtn.addEventListener('click',function(){
     var open=memo.hidden;
@@ -128,11 +172,28 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
     memoBtn.textContent=open?'Cacher le rappel':'Voir le rappel';
     memoBtn.setAttribute('aria-expanded',String(open));
   });
+  var tr=document.createElement('tr');
+  ['kilo','hecto','déca','gramme','déci','centi','milli'].forEach(function(n){var td=document.createElement('td');td.textContent=n;tr.appendChild(td);});
+  memo.querySelector('table').appendChild(tr);
 
+  function setProgress(i){for(var k=0;k<3;k++){stepsEl[k].className=k<i?'done':(k===i?'now':'');}}
+
+  /* accueil */
+  function teamHTML(){
+    var h='<div class="team">';
+    UNITS.forEach(function(u){
+      var on=!!caughtSet[u.k];
+      h+='<div class="pc'+(on?'':' off')+'">'+creature(u,!on)+'<b>'+(on?u.pet:'???')+'</b><small>'+(on?u.k:'à attraper')+'</small></div>';
+    });
+    return h+'</div>';
+  }
   function home(){
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
-    app.innerHTML='<div class="card"><h2>Choisis ta leçon</h2><p class="hint">Touche une leçon pour t\'entraîner.</p><div class="lessons"><button class="lesson" type="button" id="go-masses"><b>Les masses</b><span>kg, g, mg, quintal, tonne</span></button></div><p class="hint" style="margin-top:14px">Les nouvelles leçons arriveront ici.</p></div>';
+    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les 7 Grammons !</p><span class="stars">★ '+totalStars+'</span></div>'
+      +'<div class="lessons"><button class="lesson" type="button" id="go-masses"><b>Les masses</b><span>kg, g, mg, quintal, tonne</span></button></div>'
+      +'<h2>Mon équipe : '+nbCaught()+' / 7</h2>'+teamHTML()
+      +'<p class="note">Les nouvelles leçons arriveront ici.</p></div>';
     document.getElementById('go-masses').addEventListener('click',startMasses);
   }
   function startMasses(){
@@ -144,23 +205,19 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
   }
   homeBtn.addEventListener('click',home);
 
-  function setProgress(i){
-    for(var k=0;k<3;k++){stepsEl[k].className=k<i?'done':(k===i?'now':'');}
-  }
-
-  /* étape 1 : relier */
+  /* étape 1 : relier, chaque bonne paire fait attraper un Grammon */
   function stepMatch(){
     setProgress(0);
-    var left=shuffle(NAMES), right=shuffle(NAMES);
+    var left=shuffle(UNITS), right=shuffle(UNITS);
     var selected=null, matched=0, missed={};
-    app.innerHTML='<div class="card"><h2>1. Relie chaque nom à son abréviation</h2><p class="hint">Touche un nom, puis son abréviation.</p><div class="cols" id="cols"></div><p class="count" id="count" aria-live="polite"></p></div>';
-    var cols=document.getElementById('cols'), count=document.getElementById('count');
+    app.innerHTML='<div class="card"><h2>1. Relie chaque nom à son abréviation</h2><p class="hint">Touche un nom, puis son abréviation. Chaque bonne paire te fait attraper un Grammon !</p><div class="cols" id="cols"></div><div class="caught" id="caught" hidden></div><p class="count" id="count" aria-live="polite"></p></div>';
+    var cols=document.getElementById('cols'), count=document.getElementById('count'), caught=document.getElementById('caught');
     var cl=document.createElement('div'); cl.className='col';
     var cr=document.createElement('div'); cr.className='col';
     cols.appendChild(cl); cols.appendChild(cr);
     function upd(){count.textContent=matched+' / 7 reliés';}
-    left.forEach(function(p){
-      var b=document.createElement('button'); b.type='button'; b.className='pick'; b.textContent=p[0]; b.dataset.k=p[1];
+    left.forEach(function(u){
+      var b=document.createElement('button'); b.type='button'; b.className='pick'; b.textContent=u.name; b.dataset.k=u.k;
       b.addEventListener('click',function(){
         if(b.classList.contains('ok'))return;
         if(selected)selected.classList.remove('sel');
@@ -168,15 +225,20 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
       });
       cl.appendChild(b);
     });
-    right.forEach(function(p){
-      var b=document.createElement('button'); b.type='button'; b.className='pick'; b.textContent=p[1]; b.dataset.k=p[1];
+    right.forEach(function(u){
+      var b=document.createElement('button'); b.type='button'; b.className='pick'; b.textContent=u.k; b.dataset.k=u.k;
       b.addEventListener('click',function(){
         if(b.classList.contains('ok')||!selected)return;
         if(selected.dataset.k===b.dataset.k){
+          var unit=byK(b.dataset.k);
           selected.classList.remove('sel'); selected.classList.add('ok'); b.classList.add('ok');
           selected=null; matched++; upd();
+          caughtSet[unit.k]=1; save('rev_team',caughtSet);
+          caught.hidden=false;
+          caught.innerHTML=creature(unit,false)+'<div><b>'+unit.pet+' attrapé !</b>'+unit.name+' = '+unit.k+'</div>';
           if(matched===7){
             scores[0]=7-Object.keys(missed).length;
+            totalStars+=scores[0]; save('rev_stars',totalStars);
             var a=document.createElement('div'); a.className='actions';
             a.innerHTML='<button class="btn primary" type="button" id="next">Étape suivante</button>';
             app.firstChild.appendChild(a);
@@ -193,7 +255,7 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
     upd();
   }
 
-  /* étapes 2 et 3 : questions à réponse numérique */
+  /* étapes 2 et 3 */
   function convQuestions(){
     var gens=[
       function(){var n=rnd(2,9);return {t:n+' kg =',u:'g',a:n*1000};},
@@ -221,13 +283,12 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
       return {t:a+' '+p[0]+' + '+b+' '+p[1]+' =',u:'g',a:a*F[p[0]]+b*F[p[1]]};
     });
   }
-
   function stepQuiz(idx){
     setProgress(idx);
     var qs=idx===1?convQuestions():calcQuestions();
-    var title=idx===1?'2. Conversions':'3. Calculs en grammes';
+    var ttl=idx===1?'2. Conversions':'3. Calculs en grammes';
     var hint=idx===1?'Écris le nombre qui manque.':'Mets tout en grammes avant de calculer.';
-    var html='<div class="card"><h2>'+title+'</h2><p class="hint">'+hint+'</p>';
+    var html='<div class="card"><h2>'+ttl+'</h2><p class="hint">'+hint+' Chaque bonne réponse rapporte une étoile.</p>';
     qs.forEach(function(q,i){
       html+='<div class="q" id="q'+idx+'_'+i+'"><span class="txt">'+q.t+'</span><input id="in'+idx+'_'+i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="Réponse '+(i+1)+'"><span class="u">'+q.u+'</span><span class="res" aria-live="polite"></span></div>';
     });
@@ -243,10 +304,11 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
         var ok=s!==''&&Number(s)===q.a;
         inp.readOnly=true;
         box.className='q '+(ok?'ok':'no');
-        res.textContent=ok?'Bravo !':'Pas tout à fait. Réponse : '+fmt(q.a)+' '+q.u;
+        res.textContent=ok?'Bravo ! +1 étoile':'Pas tout à fait. Réponse : '+fmt(q.a)+' '+q.u;
         if(ok)good++;
       });
       scores[idx]=good;
+      totalStars+=good; save('rev_stars',totalStars);
       var btn=document.getElementById('check');
       btn.textContent=idx===1?'Étape suivante':'Voir mon score';
       btn.onclick=function(){if(idx===1)stepQuiz(2);else stepFinal();};
@@ -262,18 +324,15 @@ h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
   function stepFinal(){
     setProgress(3);
     var total=scores[0]+scores[1]+scores[2], max=17;
-    var msg=total===max?'Parfait, tu connais ta leçon !':total>=13?'Très bien ! Encore un essai pour viser le sans faute.':total>=9?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
+    var msg=total===max?'Sans faute : tu es la reine des masses !':total>=13?'Très bien ! Encore un essai pour viser le sans faute.':total>=9?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
     app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p>'
       +'<ul><li><span>Relier</span><span>'+scores[0]+' / '+totals[0]+'</span></li><li><span>Conversions</span><span>'+scores[1]+' / '+totals[1]+'</span></li><li><span>Calculs</span><span>'+scores[2]+' / '+totals[2]+'</span></li></ul>'
+      +'<p><span class="stars">★ '+totalStars+' étoiles</span> &nbsp; '+nbCaught()+' / 7 Grammons</p>'
+      +teamHTML()
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="again">Recommencer</button> <button class="btn" type="button" id="toHome">Accueil</button></div></div>';
     document.getElementById('again').addEventListener('click',startMasses);
     document.getElementById('toHome').addEventListener('click',home);
   }
-
-  /* tableau du rappel */
-  var tr=document.createElement('tr');
-  ['kilo','hecto','déca','gramme','déci','centi','milli'].forEach(function(n){var td=document.createElement('td');td.textContent=n;tr.appendChild(td);});
-  memo.querySelector('table').appendChild(tr);
 
   home();
 })();
