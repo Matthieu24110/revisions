@@ -64,6 +64,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .pc b{display:block;font-family:var(--display);font-size:1.05rem;line-height:1.1}
 .pc small{display:block;color:var(--muted);font-weight:800}
 .note{margin:12px 0 0;color:var(--muted);font-weight:700}
+.phase{display:inline-block;margin:0 0 8px;padding:2px 12px;border:3px solid var(--ink);border-radius:999px;background:var(--sel);font-weight:800;font-size:.95rem}
+.phase.app{background:#d9f6e4}
+.tbl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.th{font-family:var(--body);font-weight:800;font-size:1.05rem;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;padding:0;box-shadow:0 3px 0 var(--ink)}
+.th.cur{background:var(--sun)}
+.th:disabled{opacity:.35;box-shadow:none;cursor:default}
+.tc{min-height:64px;border:3px solid var(--ink);border-radius:12px;background:#f4f8ff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:1.7rem}
+.tc.fill{background:var(--good-bg)}
+.plate{min-height:56px;padding:8px;border:3px dashed var(--ink);border-radius:14px;background:#f4f8ff}
+.chip{min-height:48px;padding:0 14px;font-size:1.05rem}
 .wk{margin:0 0 14px;padding-left:22px;font-weight:800}
 .bil{width:100%;margin-top:12px;border:3px solid var(--ink);border-radius:14px;padding:10px;font-family:var(--body);font-weight:700;font-size:1rem;background:#f4f8ff;color:var(--ink)}
 </style>
@@ -195,7 +205,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     if((m=key.match(/^(\w+)>(\w+)$/)))return 'Convertir des '+m[1]+' en '+m[2];
     if((m=key.match(/^calc:(\w+)\+(\w+)$/)))return 'Additionner des '+m[1]+' et des '+m[2];
     if((m=key.match(/^nom:(\w+)$/))){var u=byK(m[1]);return 'Retenir : '+(u?u.name+' = '+u.k:m[1]);}
-    var L={'seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm'};
+    var L={'tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm'};
     return L[key]||key;
   }
   function weakList(){
@@ -208,6 +218,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     return shuffle(w.concat(rest));
   }
 
+  var PH_R='<p class="phase">Révision interactive</p>', PH_A='<p class="phase app">Exercices appliqués</p>';
   var app=document.getElementById('app');
   var stepsWrap=document.getElementById('steps');
   var title=document.getElementById('pageTitle'), homeBtn=document.getElementById('homeBtn');
@@ -310,19 +321,67 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   }
 
   /* =========================== LEÇON 1 : LES MASSES =========================== */
-  var mScores=[0,0,0], mTotals=[7,6,4];
+  var mScores=[0,0,0,0,0], mTotals=[1,7,6,4,3];
+  var M_LABELS=['Explorer le tableau','Relier','Conversions','Calculs','Balance et problème'];
+  var COLS=['kg','hg','dag','g','dg','cg','mg'];
   function startMasses(){
-    mScores=[0,0,0];
+    mScores=[0,0,0,0,0];
     openLesson('Les masses',
       '<table><tr><th>kg</th><th>hg</th><th>dag</th><th>g</th><th>dg</th><th>cg</th><th>mg</th></tr><tr><td>kilo</td><td>hecto</td><td>déca</td><td>gramme</td><td>déci</td><td>centi</td><td>milli</td></tr></table>'
-      +'<p>1 g = 10 dg = 100 cg = 1 000 mg</p><p>1 kg = 10 hg = 100 dag = 1 000 g</p><p>1 quintal (q) = 100 kg &nbsp;·&nbsp; 1 tonne (t) = 1 000 kg</p><p>Avant de calculer, on met tout dans la même unité.</p>',3);
-    stepMatch();
+      +'<p>1 g = 10 dg = 100 cg = 1 000 mg</p><p>1 kg = 10 hg = 100 dag = 1 000 g</p><p>1 quintal (q) = 100 kg &nbsp;·&nbsp; 1 tonne (t) = 1 000 kg</p><p>Avant de calculer, on met tout dans la même unité.</p>',5);
+    stepTable();
   }
+  /* révision 1 : explorer le tableau */
+  function stepTable(){
+    setSteps(5,0);
+    var b=rnd(0,3), n=rnd(2,9), cur=b, touched={}, tries=0, asked=false, solved=false;
+    app.innerHTML='<div class="card">'+PH_R+'<h2>1. Explore le tableau</h2><p class="hint">Voici <b>'+n+' '+COLS[b]+'</b>. Touche les colonnes à droite pour voir ce que devient ce nombre.</p>'
+      +'<div class="tbl" id="th"></div><div class="tbl" id="tc"></div><p class="fb good" id="sent" aria-live="polite"></p><div id="qq"></div></div>';
+    var th=document.getElementById('th'), tc=document.getElementById('tc'), sent=document.getElementById('sent');
+    var heads=[], cells=[];
+    COLS.forEach(function(u,i){
+      var h=document.createElement('button'); h.type='button'; h.className='th'; h.textContent=u; h.disabled=i<b;
+      h.addEventListener('click',function(){cur=i; if(i>b)touched[i]=1; draw(); ask();});
+      th.appendChild(h); heads.push(h);
+      var c=document.createElement('div'); c.className='tc'; tc.appendChild(c); cells.push(c);
+    });
+    function draw(){
+      COLS.forEach(function(u,i){
+        heads[i].classList.toggle('cur',i===cur);
+        var on=i>=b&&i<=cur;
+        cells[i].textContent=on?(i===b?n:'0'):'';
+        cells[i].classList.toggle('fill',on);
+      });
+      sent.textContent=cur===b?n+' '+COLS[b]+' : ma masse de départ.':n+' '+COLS[b]+' = '+fmt(n*Math.pow(10,cur-b))+' '+COLS[cur];
+    }
+    function ask(){
+      if(asked||Object.keys(touched).length<3)return; asked=true;
+      var box=document.getElementById('qq');
+      box.innerHTML='<p class="legend">Que remarques-tu ? Chaque fois qu\'on passe à la colonne d\'à côté, à droite, le nombre est :</p><div class="row" id="ch"></div><p class="fb" id="fb2" aria-live="polite"></p>';
+      var ch=document.getElementById('ch'), fb=document.getElementById('fb2');
+      shuffle(['multiplié par 10','divisé par 10','multiplié par 100','le même']).forEach(function(t){
+        var o=document.createElement('button'); o.type='button'; o.className='opt'; o.textContent=t;
+        o.addEventListener('click',function(){
+          if(solved)return; tries++;
+          if(t==='multiplié par 10'){
+            solved=true; o.classList.add('good'); var pt=tries===1?1:0; mScores[0]=pt; rec('tbl:x10',pt===1); addStars(pt);
+            fb.className='fb good'; fb.textContent='Oui ! Vers la droite : × 10. Vers la gauche : ÷ 10. Chaque colonne vaut 10 fois la suivante.';
+            nextBtn('Étape suivante',stepMatch,app.firstChild);
+          }else{
+            o.classList.add('bad'); fb.className='fb bad'; fb.textContent='Regarde les zéros qui apparaissent à chaque colonne, puis réessaie.';
+          }
+        });
+        ch.appendChild(o);
+      });
+    }
+    draw();
+  }
+  /* révision 2 : relier, chaque bonne paire fait attraper un Grammon */
   function stepMatch(){
-    setSteps(3,0);
+    setSteps(5,1);
     var left=shuffle(UNITS), right=shuffle(UNITS);
     var selected=null, matched=0, missed={};
-    app.innerHTML='<div class="card"><h2>1. Relie chaque nom à son abréviation</h2><p class="hint">Touche un nom, puis son abréviation. Chaque bonne paire te fait attraper un Grammon !</p><div class="cols" id="cols"></div><div class="caught" id="caught" hidden></div><p class="count" id="count" aria-live="polite"></p></div>';
+    app.innerHTML='<div class="card">'+PH_R+'<h2>2. Relie chaque nom à son abréviation</h2><p class="hint">Touche un nom, puis son abréviation. Chaque bonne paire te fait attraper un Grammon !</p><div class="cols" id="cols"></div><div class="caught" id="caught" hidden></div><p class="count" id="count" aria-live="polite"></p></div>';
     var cols=document.getElementById('cols'), count=document.getElementById('count'), caught=document.getElementById('caught');
     var cl=document.createElement('div'); cl.className='col';
     var cr=document.createElement('div'); cr.className='col';
@@ -350,9 +409,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
           caught.hidden=false;
           caught.innerHTML=creature(unit,false)+'<div><b>'+unit.pet+' attrapé !</b>'+unit.name+' = '+unit.k+'</div>';
           if(matched===7){
-            mScores[0]=7-Object.keys(missed).length;
-            addStars(mScores[0]);
-            nextBtn('Étape suivante',function(){stepQuiz(1);},app.firstChild);
+            mScores[1]=7-Object.keys(missed).length;
+            addStars(mScores[1]);
+            nextBtn('Étape suivante',function(){stepQuiz(2);},app.firstChild);
           }
         }else{
           if(!missed[selected.dataset.k])rec('nom:'+selected.dataset.k,false);
@@ -395,12 +454,13 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       return {t:a+' '+p[0]+' + '+b+' '+p[1]+' =',u:'g',a:a*F[p[0]]+b*F[p[1]],key:it.key};
     });
   }
+  /* appliqué 1 et 2 : conversions puis calculs */
   function stepQuiz(idx){
-    setSteps(3,idx);
-    var qs=idx===1?convQuestions():calcQuestions();
-    var ttl=idx===1?'2. Conversions':'3. Calculs en grammes';
-    var hint=idx===1?'Écris le nombre qui manque.':'Mets tout en grammes avant de calculer.';
-    var html='<div class="card"><h2>'+ttl+'</h2><p class="hint">'+hint+' Chaque bonne réponse rapporte une étoile.</p>';
+    setSteps(5,idx);
+    var qs=idx===2?convQuestions():calcQuestions();
+    var ttl=idx===2?'3. Conversions':'4. Calculs en grammes';
+    var hint=idx===2?'Écris le nombre qui manque.':'Mets tout en grammes avant de calculer.';
+    var html='<div class="card">'+PH_A+'<h2>'+ttl+'</h2><p class="hint">'+hint+' Chaque bonne réponse rapporte une étoile.</p>';
     qs.forEach(function(q,i){
       html+='<div class="q" id="q'+idx+'_'+i+'"><span class="txt">'+q.t+'</span><input id="in'+idx+'_'+i+'" type="text" inputmode="numeric" autocomplete="off" aria-label="Réponse '+(i+1)+'"><span class="u">'+q.u+'</span><span class="res" aria-live="polite"></span></div>';
     });
@@ -421,14 +481,69 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       });
       mScores[idx]=good; addStars(good);
       var btn=document.getElementById('check');
-      btn.textContent=idx===1?'Étape suivante':'Voir mon score';
-      btn.onclick=function(){if(idx===1)stepQuiz(2);else showFinal(mScores,mTotals,['Relier','Conversions','Calculs'],startMasses);};
+      btn.textContent=idx===2?'Étape suivante':'Dernière étape';
+      btn.onclick=function(){if(idx===2)stepQuiz(3);else stepBalance(0);};
     }
     document.getElementById('check').onclick=doCheck;
     app.querySelectorAll('input').forEach(function(inp,i,all){
       inp.addEventListener('keydown',function(e){
         if(e.key==='Enter'){e.preventDefault();if(i<all.length-1)all[i+1].focus();else doCheck();}
       });
+    });
+  }
+  /* appliqué 3 : la balance, puis un problème */
+  var WEIGHTS=[{l:'1 kg',g:1000},{l:'5 hg',g:500},{l:'2 hg',g:200},{l:'1 hg',g:100},{l:'5 dag',g:50},{l:'2 dag',g:20},{l:'1 dag',g:10}];
+  function stepBalance(round){
+    setSteps(5,4);
+    if(round===2){stepPanier();return;}
+    var T,txt,a,b,c;
+    if(round===0){T=rnd(1,3)*1000+rnd(1,9)*50+rnd(0,4)*10;txt=fmt(T)+' g';}
+    else{a=rnd(1,3);b=rnd(1,9);c=rnd(0,9);T=a*1000+b*100+c*10;txt=a+' kg '+b+' hg'+(c?' '+c+' dag':'');}
+    var plate=[], tries=0, done=false;
+    app.innerHTML='<div class="card">'+PH_A+'<h2>5. La balance</h2><p class="hint">Pose des poids sur le plateau pour peser exactement <b>'+txt+'</b>. Touche un poids posé pour le retirer. (pesée '+(round+1)+' sur 2)</p>'
+      +'<div class="row" id="wts"></div><p class="legend" style="margin-top:12px">Sur le plateau :</p><div class="row plate" id="plate"></div>'
+      +'<div class="actions"><button class="btn primary" type="button" id="ctl">Contrôler</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    var wts=document.getElementById('wts'), pl=document.getElementById('plate'), fb=document.getElementById('fb');
+    function drawPlate(){
+      pl.innerHTML='';
+      plate.forEach(function(w,i){
+        var chip=document.createElement('button'); chip.type='button'; chip.className='opt chip'; chip.textContent=w.l;
+        chip.addEventListener('click',function(){if(done)return;plate.splice(i,1);drawPlate();});
+        pl.appendChild(chip);
+      });
+    }
+    WEIGHTS.forEach(function(w){
+      var o=document.createElement('button'); o.type='button'; o.className='opt'; o.textContent=w.l;
+      o.addEventListener('click',function(){if(done||plate.length>=14)return;plate.push(w);drawPlate();});
+      wts.appendChild(o);
+    });
+    document.getElementById('ctl').addEventListener('click',function(){
+      if(done)return; tries++;
+      var sum=plate.reduce(function(t,w){return t+w.g;},0);
+      if(sum===T){
+        done=true; var pt=tries===1?1:0; mScores[4]+=pt; rec('pes:poids',pt===1); addStars(pt);
+        fb.className='fb good'; fb.textContent='La balance est en équilibre : '+txt+' = '+fmt(T)+' g.';
+        document.getElementById('ctl').hidden=true;
+        nextBtn(round===0?'Pesée suivante':'Un dernier problème',function(){stepBalance(round+1);},app.firstChild);
+      }else{
+        fb.className='fb bad'; fb.textContent=sum>T?'Le plateau est trop lourd. Retire un poids ou change-le.':'Le plateau n\'est pas assez lourd. Ajoute un poids.';
+      }
+    });
+  }
+  function stepPanier(){
+    var a=rnd(1,2), b=rnd(1,9), c=rnd(2,20), d=rnd(1,8)*50, ans=a*1000+b*100+c*10+d, done=false;
+    app.innerHTML='<div class="card">'+PH_A+'<h2>5. Le panier</h2><p class="hint">Un petit problème pour finir. Pense à tout mettre dans la même unité.</p>'
+      +'<p><b>Un panier contient '+a+' kg '+b+' hg de pommes, '+c+' dag de noix et '+d+' g de pain. Quelle est la masse du panier, en grammes ?</b></p>'
+      +'<div class="row"><input class="num" style="width:8rem" id="ans" type="text" inputmode="numeric" autocomplete="off" aria-label="Masse en grammes"><span class="lab">g</span></div>'
+      +'<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    document.getElementById('chk').addEventListener('click',function(){
+      if(done)return; done=true;
+      var ok=numVal(document.getElementById('ans'))===ans, fb=document.getElementById('fb');
+      document.getElementById('ans').readOnly=true; rec('pb:panier',ok);
+      if(ok){mScores[4]++; addStars(1);}
+      fb.className='fb '+(ok?'good':'bad');
+      fb.textContent=(ok?'Bravo ! ':'Regarde : ')+a+' kg '+b+' hg = '+fmt(a*1000+b*100)+' g, '+c+' dag = '+fmt(c*10)+' g, donc '+fmt(a*1000+b*100)+' + '+fmt(c*10)+' + '+fmt(d)+' = '+fmt(ans)+' g.';
+      nextBtn('Voir mon score',function(){showFinal(mScores,mTotals,M_LABELS,startMasses);},app.firstChild);
     });
   }
 
@@ -441,7 +556,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     openLesson('Mesurer un segment',
       '<p>Je place le <b>zéro</b> de ma règle sur une extrémité du segment.</p><p>Je compte les <b>centimètres</b> entiers, puis les petites graduations : les <b>millimètres</b>.</p>'
       +'<p>Exemple : [AB] = 4 cm 8 mm = 4,8 cm = 48 mm</p><p>1 cm = 10 mm. Le nombre de mm ne dépasse jamais 9.</p>',5);
-    segEx1(0);
+    segEx4(0);
   }
   function rulerInner(){
     var s='<rect x="10" y="0" width="700" height="62" rx="8" fill="#ffe9a8" stroke="'+INK+'" stroke-width="3"/>';
@@ -464,16 +579,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var pet=MES[i]; catchPet(pet.k);
     var host=app.firstChild;
     host.insertAdjacentHTML('beforeend',caughtBanner(pet));
-    nextBtn(i<4?'Exercice suivant':'Voir mon score',function(){
-      if(i===0)segEx2(0);else if(i===1)segEx3(0);else if(i===2)segEx4(0);else if(i===3)segEx5();else showFinal(sScores,sTotals,SEG_LABELS,startSegment);
+    nextBtn(i!==4?'Exercice suivant':'Voir mon score',function(){
+      if(i===3)segEx1(0);else if(i===0)segEx2(0);else if(i===1)segEx3(0);else if(i===2)segEx5();else showFinal(sScores,sTotals,SEG_LABELS,startSegment);
     },host);
   }
 
   /* 1. Place le zéro : on fait glisser la règle */
   function segEx1(round){
-    setSteps(5,0);
+    setSteps(5,1);
     var k=rnd(10,30), L=rnd(30,80), ax=30+k*6, bx=ax+L*6, off=0, drag=false, sx=0, so=0, tries=0, done=false;
-    app.innerHTML='<div class="card"><h2>1. Place le zéro</h2><p class="hint">Fais glisser la règle avec ton doigt jusqu\'à mettre le <b>zéro</b> juste sous le point A. (essai '+(round+1)+' sur 2)</p>'
+    app.innerHTML='<div class="card">'+PH_R+'<h2>2. Place le zéro</h2><p class="hint">Fais glisser la règle avec ton doigt jusqu\'à mettre le <b>zéro</b> juste sous le point A. (essai '+(round+1)+' sur 2)</p>'
       +'<svg class="svg" id="sv" viewBox="0 0 720 150" role="img" aria-label="Un segment AB au-dessus d\'une règle que l\'on peut faire glisser">'+segLine(ax,bx,46)
       +'<g id="ruler" transform="translate(0 80)" style="cursor:grab">'+rulerInner()+'</g></svg><p class="fb" id="fb" aria-live="polite"></p></div>';
     var sv=document.getElementById('sv'), ruler=document.getElementById('ruler'), fb=document.getElementById('fb');
@@ -503,10 +618,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
   /* 2. Devine puis mesure */
   function segEx2(round){
-    setSteps(5,1);
+    setSteps(5,2);
     var L; do{L=rnd(25,95);}while(L%10===0);
     var cmTrue=Math.round(L/10), opts=shuffle([Math.max(1,cmTrue-2),cmTrue,cmTrue+2]), guess=null;
-    app.innerHTML='<div class="card"><h2>2. Devine, puis mesure</h2><p class="hint">Le zéro de la règle est sur A. Avant de mesurer, regarde bien. (segment '+(round+1)+' sur 3)</p>'
+    app.innerHTML='<div class="card">'+PH_R+'<h2>3. Devine, puis mesure</h2><p class="hint">Le zéro de la règle est sur A. Avant de mesurer, regarde bien. (segment '+(round+1)+' sur 3)</p>'
       +'<svg class="svg" viewBox="0 0 720 150" role="img" aria-label="Un segment AB posé sur une règle graduée">'+segLine(30,30+L*6,46)+'<g transform="translate(0 80)">'+rulerInner()+'</g></svg>'
       +'<div id="stage1"><p class="legend">À ton avis, le segment mesure environ :</p><div class="row" id="opts"></div></div>'
       +'<div id="stage2" hidden><p class="legend" id="gtxt"></p><div class="row"><span class="lab">[AB] =</span><input class="num" id="cm" type="text" inputmode="numeric" autocomplete="off" aria-label="Centimètres entiers"><span class="lab">cm et</span><input class="num" id="mm" type="text" inputmode="numeric" autocomplete="off" aria-label="Millimètres"><span class="lab">mm</span></div>'
@@ -539,11 +654,11 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
   /* 3. Construis le segment : on fait glisser le point B */
   function segEx3(round){
-    setSteps(5,2);
+    setSteps(5,3);
     var T; do{T=rnd(25,95);}while(T%10===0);
     var mm0; do{mm0=rnd(10,100);}while(Math.abs(mm0-T)<12);
     var mm=mm0, drag=false, tries=0, done=false;
-    app.innerHTML='<div class="card"><h2>3. Construis le segment</h2><p class="hint">Fais glisser le point B pour que [AB] mesure <b>'+Math.floor(T/10)+' cm '+(T%10)+' mm</b>. Puis touche « Contrôler ». (segment '+(round+1)+' sur 2)</p>'
+    app.innerHTML='<div class="card">'+PH_A+'<h2>4. Construis le segment</h2><p class="hint">Fais glisser le point B pour que [AB] mesure <b>'+Math.floor(T/10)+' cm '+(T%10)+' mm</b>. Puis touche « Contrôler ». (segment '+(round+1)+' sur 2)</p>'
       +'<svg class="svg" id="sv" viewBox="0 0 720 150" role="img" aria-label="Une règle graduée et un point B que l\'on peut faire glisser">'
       +'<g transform="translate(0 80)">'+rulerInner()+'</g>'
       +'<line id="ln" x1="30" y1="46" x2="'+(30+mm*6)+'" y2="46" stroke="#d0382b" stroke-width="6" stroke-linecap="round"/>'
@@ -579,11 +694,11 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
   /* 4. Barres et cubes : 1 barre = 1 cm = 10 mm, 1 cube = 1 mm */
   function segEx4(round){
-    setSteps(5,3);
+    setSteps(5,0);
     var n=rnd(2,6), m=rnd(1,9), done=false, bars='', cubes='', i;
     for(i=0;i<n;i++)bars+='<div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     for(i=0;i<m;i++)cubes+='<span class="cube"></span>';
-    app.innerHTML='<div class="card"><h2>4. Barres et cubes</h2><p class="hint">Une barre vaut 1 cm (10 mm). Un cube vaut 1 mm. Compte ce que tu vois. (série '+(round+1)+' sur 2)</p>'
+    app.innerHTML='<div class="card">'+PH_R+'<h2>1. Barres et cubes</h2><p class="hint">Une barre vaut 1 cm (10 mm). Un cube vaut 1 mm. Compte ce que tu vois. (série '+(round+1)+' sur 2)</p>'
       +'<div class="bars" aria-label="'+n+' barres">'+bars+'</div><div class="cubes" aria-label="'+m+' cubes">'+cubes+'</div>'
       +'<div class="row"><span class="lab">Au total :</span><input class="num" id="tot" type="text" inputmode="numeric" autocomplete="off" aria-label="Total en millimètres"><span class="lab">mm</span></div>'
       +'<div class="row"><span class="lab">On écrit :</span><input class="num" id="cm" type="text" inputmode="numeric" autocomplete="off" aria-label="Centimètres"><span class="lab">cm</span><input class="num" id="mm" type="text" inputmode="numeric" autocomplete="off" aria-label="Millimètres"><span class="lab">mm</span></div>'
@@ -596,7 +711,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       rec('seg:barres',ok);
       if(ok){sScores[3]++; addStars(1);}
       fb.className='fb '+(ok?'good':'bad');
-      fb.textContent=(ok?'Bravo ! ':'Regarde : ')+n+' barres et '+m+' cubes : '+n+' cm '+m+' mm = '+dec(n*10+m)+' cm = '+(n*10+m)+' mm.';
+      fb.textContent=(ok?'Bravo ! ':'Regarde : ')+n+(n>1?' barres':' barre')+' et '+m+(m>1?' cubes':' cube')+' : '+n+' cm '+m+' mm = '+dec(n*10+m)+' cm = '+(n*10+m)+' mm.';
       if(round===0)nextBtn('Une autre série',function(){segEx4(1);},app.firstChild);
       else segEnd(3);
     });
@@ -623,7 +738,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     a=pickA(); b=rnd(1,9); items.push({t:a+' cm '+b+' mm = '+a+','+b+' cm',ok:true,key:'seg:conv'});
     items=shuffle(items);
     var letters=['[AB]','[CD]','[EF]','[GH]','[IJ]','[KL]'];
-    app.innerHTML='<div class="card"><h2>5. Le détective</h2><p class="hint">Certaines écritures sont fausses. Touche celles qui te semblent <b>fausses</b>, puis vérifie.</p><div class="dtc" id="dtc"></div>'
+    app.innerHTML='<div class="card">'+PH_A+'<h2>5. Le détective</h2><p class="hint">Certaines écritures sont fausses. Touche celles qui te semblent <b>fausses</b>, puis vérifie.</p><div class="dtc" id="dtc"></div>'
       +'<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
     var box=document.getElementById('dtc'), sel=[], done=false;
     items.forEach(function(it,i){
