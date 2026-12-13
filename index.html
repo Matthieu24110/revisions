@@ -137,6 +137,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .dtc .opt{text-align:left;font-size:1.25rem}
 @media (max-width:420px){.cols{gap:10px 12px}.pick{font-size:1.05rem}}
 .lesson.l3{background:#ffb3d1}
+.lesson.l4{background:#cdbcff}
 .cr{color:#2f6fe0}.ci{color:#e07a1f}.ce{color:var(--bad)}
 .conj{display:grid;gap:8px;margin:12px 0}
 .cj{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 14px;border:3px solid var(--ink);border-radius:14px;background:#f4f8ff;font-family:var(--display);font-weight:800;font-size:1.6rem}
@@ -328,7 +329,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'
       +'<div class="lessons"><button class="lesson" type="button" id="go-masses"><b>Les masses</b><span>kg, g, mg, quintal, tonne</span></button>'
       +'<button class="lesson l2" type="button" id="go-seg"><b>Mesurer un segment</b><span>règle, cm, mm</span></button>'
-      +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button></div>'
+      +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button>'
+      +'<button class="lesson l4" type="button" id="go-train"><b>S\'entraîner : l\'imparfait</b><span>'+(impWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>'
       +weakHTML()
       +'<h2>Mon équipe : '+nbCaught()+' / '+ALL.length+'</h2>'+teamHTML()
       +'<p class="note">Les nouvelles leçons arriveront ici.</p>'
@@ -337,6 +339,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     document.getElementById('go-masses').addEventListener('click',startMasses);
     document.getElementById('go-seg').addEventListener('click',startSegment);
     document.getElementById('go-imp').addEventListener('click',startImparfait);
+    document.getElementById('go-train').addEventListener('click',startTrain);
   }
   homeBtn.addEventListener('click',home);
 
@@ -839,11 +842,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   var I_LABELS=['Explorer','Assembler','Le piège du « iss »','Conjuguer','Le détective'];
   function startImparfait(){
     iScores=[0,0,0,0,0];
-    openLesson('L\'imparfait',
-      '<p>L\'imparfait est un temps <b>simple</b>, du <b>passé</b>, qui appartient au mode <b>indicatif</b>.</p>'
-      +'<table><tr><th>je</th><th>tu</th><th>il, elle, on</th><th>nous</th><th>vous</th><th>ils, elles</th></tr><tr><td>-ais</td><td>-ais</td><td>-ait</td><td>-ions</td><td>-iez</td><td>-aient</td></tr></table>'
-      +'<p>Le <b>radical</b> est le même pour toutes les personnes. Les <b>terminaisons</b> sont les mêmes pour tous les verbes.</p>'
-      +'<p>Au 2<sup>e</sup> groupe, je n\'oublie pas « <b>iss</b> » à toutes les personnes : je finissais, nous finissions.</p>',5);
+    openLesson('L\'imparfait',impMemo(),5);
     stepExplore();
   }
   function impEnd(i){
@@ -1049,7 +1048,13 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     {s:'Le maçon ____ un mur.',ok:'bâtissait',bad:['bâtissais','bâtit'],key:'imp:end:ait'},
     {s:'Après l\'école, elles ____ en courant.',ok:'sortaient',bad:['sortait','sortent'],key:'imp:end:aient'},
     {s:'Nous ____ toujours nos devoirs avant le dîner.',ok:'finissions',bad:['finisions','finissons'],key:'imp:iss'},
-    {s:'Dans mon rêve, je ____ de rire.',ok:'mourais',bad:['mourait','mourrai'],key:'imp:end:ais'}
+    {s:'Dans mon rêve, je ____ de rire.',ok:'mourais',bad:['mourait','mourrai'],key:'imp:end:ais'},
+    {s:'Quand j\'étais petite, tu ____ souvent chez nous.',ok:'venais',bad:['venait','viens'],key:'imp:end:ais'},
+    {s:'Les vieux murs ____ avec le temps.',ok:'moisissaient',bad:['moisisaient','moisissent'],key:'imp:iss'},
+    {s:'Vous ____ toujours très tôt.',ok:'partiez',bad:['partez','partiés'],key:'imp:end:iez'},
+    {s:'On ____ aux cartes.',ok:'jouait',bad:['jouais','jouent'],key:'imp:end:ait'},
+    {s:'Les enfants ____ à vue d\'œil.',ok:'grandissaient',bad:['grandiaient','grandissent'],key:'imp:iss'},
+    {s:'Nous ____ des chansons.',ok:'chantions',bad:['chantons','chantiez'],key:'imp:end:ions'}
   ];
   function stepDetect(){
     setSteps(5,4);
@@ -1089,6 +1094,103 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       document.getElementById('chk').hidden=true;
       fb.className='fb '+(good===5?'good':'bad'); fb.textContent=good===5?'Bravo, tu as tout trouvé !':good+' sur 5. Les bonnes formes sont indiquées.';
       impEnd(4);
+    });
+  }
+
+  /* =========== ENTRAÎNEMENT : l'imparfait, réglé sur les points faibles =========== */
+  function impMemo(){
+    return '<p>L\'imparfait est un temps <b>simple</b>, du <b>passé</b>, qui appartient au mode <b>indicatif</b>.</p>'
+      +'<table><tr><th>je</th><th>tu</th><th>il, elle, on</th><th>nous</th><th>vous</th><th>ils, elles</th></tr><tr><td>-ais</td><td>-ais</td><td>-ait</td><td>-ions</td><td>-iez</td><td>-aient</td></tr></table>'
+      +'<p>Le <b>radical</b> est le même pour toutes les personnes. Les <b>terminaisons</b> sont les mêmes pour tous les verbes.</p>'
+      +'<p>Au 2<sup>e</sup> groupe, je n\'oublie pas « <b>iss</b> » à toutes les personnes : je finissais, nous finissions.</p>';
+  }
+  function impWeak(){return weakList().filter(function(k){return k.indexOf('imp:')===0;});}
+  function wpick(arr,wf){
+    var t=0,w=arr.map(function(x){var v=wf(x);t+=v;return v;}),r=Math.random()*t;
+    for(var i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}
+    return arr[arr.length-1];
+  }
+  function trainConj(n){
+    var pools={1:[],2:[],3:[]}, out=[];
+    function refill(g){pools[g]=shuffle(VERBS.filter(function(v){return v.g===g;}));}
+    [1,2,3].forEach(refill);
+    for(var i=0;i<n;i++){
+      var g=wpick([1,2,3],function(g){return .4+3*weak('imp:conj:'+g)+(g===2?.3+3*weak('imp:iss'):0);});
+      var p=wpick([0,1,2,3,4,5],function(p){return .4+3*weak(eKey(p));});
+      if(!pools[g].length)refill(g);
+      out.push({v:pools[g].pop(),p:p,g:g,key:'imp:conj:'+g});
+    }
+    return out;
+  }
+  var trScores=[0,0];
+  function startTrain(){
+    trScores=[0,0];
+    openLesson('Entraînement : l\'imparfait',impMemo(),2);
+    trainPart1();
+  }
+  function trainPart1(){
+    setSteps(2,0);
+    var qs=trainConj(8), checked=false;
+    var w=impWeak(), hint=w.length?'Cet entraînement insiste sur tes points faibles.':'Un mélange de tout ce qu\'il faut savoir sur l\'imparfait.';
+    var html='<div class="card">'+PH_A+'<h2>Entraînement 1 : conjugue</h2><p class="hint">'+hint+' Écris le verbe à l\'imparfait (juste le mot).</p>';
+    qs.forEach(function(q,i){
+      html+='<div class="q" id="c'+i+'"><span class="txt">'+PR[q.p]+' ('+q.v.inf+')</span><input class="tx" id="ci'+i+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Réponse '+(i+1)+'"><span class="res" aria-live="polite"></span></div>';
+    });
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div></div>';
+    app.innerHTML=html;
+    function doCheck(){
+      if(checked)return; checked=true; var good=0;
+      qs.forEach(function(q,i){
+        var box=document.getElementById('c'+i), inp=document.getElementById('ci'+i), res=box.querySelector('.res');
+        var typed=inp.value.trim().replace(/^(j'|(ils|elles|elle|nous|vous|il|on|tu|je)\s+)/i,''), ans=word(q.v,q.p);
+        var exact=typed.toLowerCase()===ans, ok=norm(typed)===norm(ans);
+        rec(q.key,ok); rec(eKey(q.p),ok);
+        inp.readOnly=true; box.className='q '+(ok?'ok':'no');
+        if(ok){good++; res.textContent=exact?'Bravo ! +1 étoile':'Bravo ! Attention à l\'accent : '+ans;}
+        else if(q.g===2&&norm(typed).indexOf('iss')<0){rec('imp:iss',false); res.textContent='Réponse : '+ans+'. Au 2e groupe, n\'oublie pas « iss » à toutes les personnes.';}
+        else res.textContent='Réponse : '+ans+'. Avec « '+PR[q.p]+' », la terminaison est -'+END[q.p]+'.';
+      });
+      trScores[0]=good; addStars(good);
+      var b=document.getElementById('chk'); b.textContent='Partie suivante'; b.onclick=trainPart2;
+    }
+    document.getElementById('chk').onclick=doCheck;
+    app.querySelectorAll('input').forEach(function(inp,i,all){
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(i<all.length-1)all[i+1].focus();else doCheck();}});
+    });
+  }
+  function trainPart2(){
+    setSteps(2,1);
+    var items=pickAdaptive(DET,6), sel=items.map(function(){return null;}), done=false;
+    app.innerHTML='<div class="card">'+PH_A+'<h2>Entraînement 2 : le détective</h2><p class="hint">Dans chaque phrase, touche le mot qui est bien écrit à l\'imparfait.</p><div id="dl"></div>'
+      +'<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    var dl=document.getElementById('dl'), fb=document.getElementById('fb');
+    items.forEach(function(it,i){
+      var d=document.createElement('div'); d.className='dq';
+      d.innerHTML='<p class="txt">'+(i+1)+'. '+it.s.replace('____','<b>____</b>')+'</p><div class="row"></div><p class="res" aria-live="polite"></p>';
+      var row=d.querySelector('.row');
+      shuffle([it.ok].concat(it.bad)).forEach(function(t){
+        var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=t;
+        b.addEventListener('click',function(){if(done)return; sel[i]=t; row.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===b);});});
+        row.appendChild(b);
+      });
+      dl.appendChild(d);
+    });
+    document.getElementById('chk').addEventListener('click',function(){
+      if(done)return;
+      if(sel.some(function(s){return s===null;})){fb.className='fb bad'; fb.textContent='Choisis un mot pour chaque phrase.'; return;}
+      done=true; var good=0;
+      items.forEach(function(it,i){
+        var d=dl.children[i], ok=sel[i]===it.ok, res=d.querySelector('.res');
+        rec(it.key,ok); if(ok)good++;
+        d.querySelectorAll('.opt').forEach(function(x){
+          x.classList.remove('sel'); x.disabled=true;
+          if(x.textContent===it.ok)x.classList.add('good'); else if(x.textContent===sel[i])x.classList.add('bad');
+        });
+        res.className='res '+(ok?'fb good':'fb bad'); res.textContent=ok?'Bravo !':'La bonne forme : '+it.ok+'.';
+      });
+      trScores[1]=good; addStars(good);
+      document.getElementById('chk').hidden=true;
+      nextBtn('Voir mon score',function(){showFinal(trScores,[8,6],['Conjuguer','Le détective'],startTrain);},app.firstChild);
     });
   }
 
