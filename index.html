@@ -692,18 +692,39 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   function mkDfill(){return DFILL.map(function(x){return {q:x.s.replace('____','<b>____</b>'),opts:x.o,ok:x.a,key:x.key,ex:x.ex};});}
   function mkDng(){return DNG.map(function(x){return {q:x.q,opts:x.o,ok:x.a,key:x.key,ex:x.ex,keep:true};});}
   function mkDtest(){return DTEST.map(function(x){return {q:'« '+x.s.replace(x.w,'<b>'+x.w+'</b>')+' » : <b>'+x.w+'</b> est un déterminant ?',opts:['oui','non'],ok:x.a,key:'det:test',ex:x.ex,keep:true};});}
-  var trE=[0,0];
+  var trE=[0,0], tO=0, tN=2;
+  function pickOthers(ks,n){var o=[];ks.forEach(function(k){o=o.concat(DCARDS[k]);});return shuffle(o).slice(0,n);}
+  var KN={fem:'féminin singulier',masc:'masculin singulier',plur:'pluriel'};
+  /* étape 0 (si points faibles) : pas à pas, radical depuis l'infinitif puis tri des déterminants un par un */
+  function trainEWarm(){
+    var items=[];
+    shuffle(INFS).slice(0,4).forEach(function(x){
+      var fin=x.i.slice(x.r.length);
+      items.push({q:'Infinitif : <b>'+x.i+'</b>. On enlève la fin (<b class="ce">-'+fin+'</b>). Que reste-t-il ?',opts:x.o,ok:x.r,key:'verb:inf',ex:x.i+' : '+x.r+'<b>-</b>'+fin+'. Le radical est '+x.r+'.'});
+    });
+    var ks=['plur','plur','masc','fem','plur','masc'];
+    shuffle(['plur','plur','masc','masc','fem']).slice(0,4).forEach(function(k){
+      var others=['fem','masc','plur'].filter(function(x){return x!==k;});
+      var o=[shuffle(DCARDS[k])[0]].concat(pickOthers(others,3));
+      items.push({q:'Touche le déterminant qui est <b>'+KN[k]+'</b>.',opts:o,ok:o[0],key:'det:'+k,ex:'« '+o[0]+' » est '+KN[k]+'. Rappel : '+(k==='plur'?'les, des, mes, tes, ses, nos, vos, plusieurs, quelques, leurs':k==='masc'?'un, le, ce, cet, son, mon, ton':'une, la, cette, ma, ta, sa')+'.'});
+    });
+    mcScreen({n:tN,i:0,phase:PH_R,title:'Pas à pas',hint:'On y va doucement : d\'abord le radical, puis les déterminants un par un.',
+      items:items,done:function(g){trE[0]=g; nextBtn('Suite',startTrainE1,app.firstChild);}});
+  }
   function startTrainE(){
-    trE=[0,0]; curLesson='Entraînement (Eliott)';
-    openLesson('S\'entraîner : verbe et déterminant','<p>Ces exercices sont choisis selon tes points faibles. Courage !</p>',2);
-    mcScreen({n:2,i:0,phase:PH_A,title:'Entraînement 1 : le verbe',hint:'Radical, terminaison et infinitif.',
+    var warm=eWeak().length>0; tO=warm?1:0; tN=warm?3:2; trE=warm?[0,0,0]:[0,0]; curLesson='Entraînement (Eliott)';
+    openLesson('S\'entraîner : verbe et déterminant','<p>Ces exercices sont choisis selon tes points faibles. Courage !</p>',tN);
+    if(warm)trainEWarm();else startTrainE1();
+  }
+  function startTrainE1(){
+    mcScreen({n:tN,i:tO,phase:PH_A,title:'Entraînement 1 : le verbe',hint:'Radical, terminaison et infinitif.',
       items:pickAdaptive(mkInfs().concat(mkIntr(),mkFins()),8),
-      done:function(g){trE[0]=g; var host=app.firstChild; nextBtn('Suite',trainE2,host);}});
+      done:function(g){trE[tO]=g; nextBtn('Suite',trainE2,app.firstChild);}});
   }
   function trainE2(){
-    mcScreen({n:2,i:1,phase:PH_A,title:'Entraînement 2 : le déterminant',hint:'Nombre, genre et test du remplacement.',
+    mcScreen({n:tN,i:tO+1,phase:PH_A,title:'Entraînement 2 : le déterminant',hint:'Nombre, genre et test du remplacement.',
       items:pickAdaptive(mkDfill().concat(mkDng(),mkDtest()),8),
-      done:function(g){trE[1]=g; nextBtn('Voir mon score',function(){showFinal(trE,[8,8],['Le verbe','Le déterminant'],startTrainE);},app.firstChild);}});
+      done:function(g){trE[tO+1]=g; nextBtn('Voir mon score',function(){showFinal(trE,tO?[8,8,8]:[8,8],tO?['Pas à pas','Le verbe','Le déterminant']:['Le verbe','Le déterminant'],startTrainE);},app.firstChild);}});
   }
   function chooser(){
     title.textContent='Mes révisions'; memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
