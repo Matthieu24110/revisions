@@ -151,6 +151,21 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .dq .txt{font-weight:800;font-size:1.3rem;margin:0 0 8px}
 .dq .res{font-weight:800;margin:8px 0 0}
 .tip{background:#fff6cf;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:800;margin:0 0 12px}
+.cd{color:#c2410c}
+.cutword{display:flex;align-items:center;font-family:var(--display);font-weight:800;font-size:2rem;min-height:64px}
+.cutword .l{padding:0 1px}.cutword .l.a{color:#2f6fe0}.cutword .l.b{color:var(--bad)}
+.gapb{width:20px;height:52px;margin:0 1px;border:0;border-radius:8px;background:transparent;cursor:pointer;position:relative;padding:0}
+.gapb::after{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:4px;border-radius:2px;background:#c9d2e3}
+.gapb.on::after{background:var(--ink);width:6px;left:7px}
+.vt{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 14px;margin:14px 0;font-family:var(--display);font-weight:800;font-size:1.5rem;align-items:center}
+.vt .vh{color:var(--muted);font-family:var(--body);font-size:1.05rem}.vt .vp{color:var(--muted);font-family:var(--body);font-size:1.15rem}
+.sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.sbx{min-height:120px;border:3px dashed var(--ink);border-radius:16px;background:#f4f8ff;font-family:var(--body);color:var(--ink);padding:8px;cursor:pointer;display:block}
+.sbx b{display:block;font-size:1.05rem}.sbx .in{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.sbx .ok{background:var(--good-bg);border:2px solid var(--good);color:var(--good);border-radius:10px;padding:2px 8px;font-weight:800}
+.sbx.no{animation:shake .35s;border-color:var(--bad)}
+.opt.wd{font-size:1.25rem;min-height:52px}
+.lesson.l5{background:#bff0c8}
 </style>
 <script>
 (function(){
@@ -181,8 +196,34 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     {k:'i4',pet:'Iézou',tag:'Imparfon',color:'#8a7bff',scale:.9,feat:'leaf'},
     {k:'i5',pet:'Aïenta',tag:'Imparfon',color:'#3fcf8e',scale:.9,feat:'horns'}
   ];
-  var ALL=UNITS.concat(MES,IMP);
-  function byK(k){for(var i=0;i<ALL.length;i++)if(ALL[i].k===k)return ALL[i];}
+  /* Leçons d'Eliott : un monstre par étape */
+  var VC=[
+    {k:'v1',pet:'Coupix',tag:'Verbon',color:'#ff8a5b',scale:.9,feat:'horns'},
+    {k:'v2',pet:'Radik',tag:'Verbon',color:'#4fa3ff',scale:.9,feat:'antenna'},
+    {k:'v3',pet:'Infinix',tag:'Verbon',color:'#3fcf8e',scale:.9,feat:'ears'},
+    {k:'v4',pet:'Termino',tag:'Verbon',color:'#ff6fa5',scale:.9,feat:'tail'},
+    {k:'v5',pet:'Intrusi',tag:'Verbon',color:'#8a7bff',scale:.9,feat:'spikes'}
+  ];
+  var DC=[
+    {k:'d1',pet:'Repéro',tag:'Détermon',color:'#ffd23f',scale:.9,feat:'bow'},
+    {k:'d2',pet:'Triko',tag:'Détermon',color:'#27c6c0',scale:.9,feat:'leaf'},
+    {k:'d3',pet:'Nomi',tag:'Détermon',color:'#ff7a7a',scale:.9,feat:'ears'},
+    {k:'d4',pet:'Accordo',tag:'Détermon',color:'#a0e060',scale:.9,feat:'horns'},
+    {k:'d5',pet:'Testo',tag:'Détermon',color:'#ffa23a',scale:.9,feat:'antenna'}
+  ];
+  var PROFILES={eleonore:{name:'Éléonore',suf:''},eliott:{name:'Eliott',suf:'_eliott'}};
+  var prof=null;
+  (function(){
+    var m=location.search.match(/[?&]p=(\w+)/), p=m?m[1].toLowerCase():null;
+    if(p&&PROFILES[p]){prof=p;try{localStorage.setItem('rev_profile',p);}catch(e){}return;}
+    try{p=localStorage.getItem('rev_profile');}catch(e){p=null;}
+    prof=(p&&PROFILES[p])?p:'eleonore';
+  })();
+  function K(n){return prof&&PROFILES[prof].suf?n+PROFILES[prof].suf:n;}
+  function kidName(){return PROFILES[prof||'eleonore'].name;}
+  var ALLC=UNITS.concat(MES,IMP,VC,DC);
+  var ALL=prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP);
+  function byK(k){for(var i=0;i<ALLC.length;i++)if(ALLC[i].k===k)return ALLC[i];}
   function st(w){return ' stroke="'+INK+'" stroke-width="'+(w||3.5)+'" stroke-linejoin="round" stroke-linecap="round"';}
   function creature(u,locked){
     var c=locked?'#c9d2e3':u.color, f='';
@@ -209,18 +250,18 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   /* sauvegarde locale : collection et étoiles (facultatif, sans effet si indisponible) */
   function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-  var caughtSet=load('rev_team',{});
-  var totalStars=load('rev_stars',0);
-  function addStars(n){totalStars+=n;save('rev_stars',totalStars);}
+  var caughtSet=load(K('rev_team'),{});
+  var totalStars=load(K('rev_stars'),0);
+  function addStars(n){totalStars+=n;save(K('rev_stars'),totalStars);}
   function nbCaught(){var n=0;ALL.forEach(function(u){if(caughtSet[u.k])n++;});return n;}
-  function catchPet(k){caughtSet[k]=1;save('rev_team',caughtSet);}
+  function catchPet(k){caughtSet[k]=1;save(K('rev_team'),caughtSet);}
 
   /* suivi des lacunes : pour chaque compétence, [réussites, erreurs] ; sert à adapter les exercices suivants */
-  var gaps=load('rev_gaps',{});
+  var gaps=load(K('rev_gaps'),{});
   function rec(key,ok){
     var g=gaps[key]||[0,0]; g[ok?0:1]++;
     if(g[0]+g[1]>12){g[0]=Math.round(g[0]/2);g[1]=Math.round(g[1]/2);}
-    gaps[key]=g; save('rev_gaps',gaps);
+    gaps[key]=g; save(K('rev_gaps'),gaps);
     logEv({skill:label(key),ok:ok});
   }
   function weak(key){var g=gaps[key];return g?g[1]/(g[0]+g[1]+1):0;}
@@ -229,7 +270,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     if((m=key.match(/^(\w+)>(\w+)$/)))return 'Convertir des '+m[1]+' en '+m[2];
     if((m=key.match(/^calc:(\w+)\+(\w+)$/)))return 'Additionner des '+m[1]+' et des '+m[2];
     if((m=key.match(/^nom:(\w+)$/))){var u=byK(m[1]);return 'Retenir : '+(u?u.name+' = '+u.k:m[1]);}
-    var L={'tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
+    var L={'verb:cut':'Couper le verbe entre radical et terminaison','verb:term':'Comprendre que la terminaison change','verb:rad':'Reconnaître le radical (même sens)','verb:inf':'Trouver le radical à partir de l\'infinitif','verb:fin:présent':'Terminaison au présent','verb:fin:imparfait':'Terminaison à l\'imparfait','verb:fin:futur':'Terminaison au futur','det:rep':'Repérer les déterminants dans une phrase','det:fem':'Déterminants féminins singuliers','det:masc':'Déterminants masculins singuliers','det:plur':'Déterminants pluriels','det:nombre':'Savoir si le nom est singulier ou pluriel grâce au déterminant','det:genre':'Savoir si le nom est féminin ou masculin grâce au déterminant','det:test':'Test du remplacement (le, la, un, une, les, des)','tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
     return L[key]||key;
   }
   function weakList(){
@@ -244,18 +285,18 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
   /* envoi automatique des résultats vers le tableau de suivi (pour papa) ; réessaie plus tard si pas de réseau */
   var LOG_URL='https://script.google.com/macros/s/AKfycbyMfsn-yhknPgs_AW-w_tcgowVRL4sx-_lRTSxgH1syN9XlF-zYQvoKaal01GWz-MNtng/exec';
-  var curLesson='', outbox=load('rev_out',[]), sendT=null, sending=false;
+  var curLesson='', outbox=load(K('rev_out'),[]), sendT=null, sending=false;
   function logEv(o){
     o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); o.t=new Date().toISOString(); o.lesson=curLesson;
-    outbox.push(o); save('rev_out',outbox); clearTimeout(sendT); sendT=setTimeout(flush,3000);
+    outbox.push(o); save(K('rev_out'),outbox); clearTimeout(sendT); sendT=setTimeout(flush,3000);
   }
   function gapsSnap(){return Object.keys(gaps).map(function(k){return {skill:label(k),ok:gaps[k][0],err:gaps[k][1]};});}
   function flush(){
     if(sending||!outbox.length||!LOG_URL)return;
     var batch=outbox.slice(); sending=true;
     try{
-      fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows:batch,gaps:gapsSnap()})})
-        .then(function(){outbox=outbox.slice(batch.length);save('rev_out',outbox);sending=false;},function(){sending=false;});
+      fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kid:kidName(),rows:batch,gaps:gapsSnap()})})
+        .then(function(){outbox=outbox.slice(batch.length);save(K('rev_out'),outbox);sending=false;},function(){sending=false;});
     }catch(e){sending=false;}
   }
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
@@ -290,6 +331,387 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     memoBtn.hidden=false; homeBtn.hidden=false; stepsWrap.hidden=false; setSteps(nSteps,0);
   }
 
+  /* =========================== LEÇONS D'ELIOTT (CE2) =========================== */
+  /* fin d'étape : attraper la créature, puis étape suivante ou score */
+  function petEnd(pets,i,steps,fin){
+    var pet=pets[i]; catchPet(pet.k);
+    var host=app.firstChild, last=i>=pets.length-1;
+    host.insertAdjacentHTML('beforeend',caughtBanner(pet));
+    nextBtn(last?'Voir mon score':'Étape suivante',function(){if(last)fin();else steps[i+1]();},host);
+  }
+  /* écran de questions à choix : tout sur une page, on vérifie, puis la correction apparaît */
+  function mcScreen(c){
+    setSteps(c.n,c.i);
+    var items=c.items, sel=items.map(function(){return null;}), done=false;
+    app.innerHTML='<div class="card">'+c.phase+'<h2>'+c.title+'</h2><p class="hint">'+c.hint+'</p><div id="dl"></div>'
+      +'<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    var dl=document.getElementById('dl'), fb=document.getElementById('fb');
+    items.forEach(function(it,i){
+      var d=document.createElement('div'); d.className='dq';
+      d.innerHTML='<p class="txt">'+(i+1)+'. '+it.q+'</p><div class="row"></div><p class="res" aria-live="polite"></p>';
+      var row=d.querySelector('.row');
+      (it.keep?it.opts:shuffle(it.opts)).forEach(function(t){
+        var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=t;
+        b.addEventListener('click',function(){if(done)return; sel[i]=t; row.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===b);});});
+        row.appendChild(b);
+      });
+      dl.appendChild(d);
+    });
+    document.getElementById('chk').addEventListener('click',function(){
+      if(done)return;
+      if(sel.some(function(s){return s===null;})){fb.className='fb bad'; fb.textContent='Réponds à chaque question.'; return;}
+      done=true; var good=0;
+      items.forEach(function(it,i){
+        var d=dl.children[i], ok=sel[i]===it.ok, res=d.querySelector('.res');
+        rec(it.key,ok); if(ok)good++;
+        d.querySelectorAll('.opt').forEach(function(x){
+          x.classList.remove('sel'); x.disabled=true;
+          if(x.textContent===it.ok)x.classList.add('good'); else if(x.textContent===sel[i])x.classList.add('bad');
+        });
+        res.className='res '+(ok?'fb good':'fb bad');
+        res.textContent=(ok?'Bravo !':'La bonne réponse : '+it.ok+'.')+(it.ex?' '+it.ex:'');
+      });
+      addStars(good);
+      document.getElementById('chk').hidden=true;
+      fb.className='fb '+(good===items.length?'good':'bad'); fb.textContent=good===items.length?'Sans faute !':good+' sur '+items.length+'. Les corrections sont affichées.';
+      c.done(good);
+    });
+  }
+
+  /* ---------- Leçon : le verbe, radical et terminaison ---------- */
+  var vScores=[0,0,0,0,0], vTotals=[6,2,5,6,4];
+  var V_LABELS=['Couper le verbe','Ce qui change','Radical et infinitif','Compléter','L\'intrus'];
+  var VSTEPS=[];
+  function vFinal(){showFinal(vScores,vTotals,V_LABELS,startVerbe);}
+  function startVerbe(){
+    vScores=[0,0,0,0,0];
+    openLesson('Le verbe : radical et terminaison',
+      '<p>Le verbe est composé de deux parties : le <b class="cr">radical</b> et la <b class="ce">terminaison</b>.</p>'
+      +'<p>je <span class="cr">coll</span><span class="ce">ais</span></p>'
+      +'<p>La <b>terminaison</b> est la partie qui change selon la <b>personne</b> (tu grimp<b>es</b>, nous grimp<b>ons</b>, ils grimp<b>ent</b>) et selon le <b>temps</b> (elle demand<b>ait</b>, elle demand<b>e</b>, elle demander<b>a</b>).</p>'
+      +'<p>Le <b>radical</b> est la partie qui est souvent identique. Il donne le <b>sens</b> du verbe.</p>'
+      +'<p>Le radical se trouve souvent à partir de l\'<b>infinitif</b> : jou-er, grimp-er, grand-ir, fai-re.</p>',5);
+    vCut();
+  }
+  /* révision 1 : couper le verbe au bon endroit */
+  var CUTS=[{w:'collais',c:4},{w:'grimpes',c:5},{w:'grimpons',c:5},{w:'grimpent',c:5},{w:'demandait',c:6},{w:'jouait',c:3},{w:'chantions',c:5},{w:'danses',c:4}];
+  function vCut(){
+    setSteps(5,0);
+    var items=shuffle(CUTS).slice(0,6), cut=items.map(function(){return null;}), done=false;
+    var html='<div class="card">'+PH_R+'<h2>1. Coupe le verbe</h2><p class="hint">Touche l\'endroit où séparer le <b class="cr">radical</b> de la <b class="ce">terminaison</b>.</p>';
+    items.forEach(function(it,i){
+      html+='<div class="q" id="k'+i+'"><div class="cutword">';
+      for(var j=0;j<it.w.length;j++){
+        html+='<span class="l">'+it.w.charAt(j)+'</span>';
+        if(j<it.w.length-1)html+='<button type="button" class="gapb" data-i="'+i+'" data-c="'+(j+1)+'" aria-label="Couper après '+it.w.slice(0,j+1)+'"></button>';
+      }
+      html+='</div><span class="res" aria-live="polite"></span></div>';
+    });
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    app.innerHTML=html;
+    function paint(i,c){
+      var row=document.getElementById('k'+i);
+      row.querySelectorAll('.l').forEach(function(l,j){l.className='l '+(c===null?'':(j<c?'a':'b'));});
+      row.querySelectorAll('.gapb').forEach(function(g){g.classList.toggle('on',+g.dataset.c===c);});
+    }
+    app.querySelectorAll('.gapb').forEach(function(g){
+      g.addEventListener('click',function(){if(done)return; var i=+g.dataset.i; cut[i]=+g.dataset.c; paint(i,cut[i]);});
+    });
+    document.getElementById('chk').addEventListener('click',function(){
+      var fb=document.getElementById('fb');
+      if(done)return;
+      if(cut.some(function(c){return c===null;})){fb.className='fb bad'; fb.textContent='Coupe chaque verbe.'; return;}
+      done=true; var good=0;
+      items.forEach(function(it,i){
+        var box=document.getElementById('k'+i), ok=cut[i]===it.c, res=box.querySelector('.res');
+        rec('verb:cut',ok); if(ok)good++;
+        paint(i,it.c); box.className='q '+(ok?'ok':'no');
+        res.textContent=(ok?'Bravo ! ':'Le bon endroit : ')+it.w.slice(0,it.c)+' | '+it.w.slice(it.c);
+      });
+      vScores[0]=good; addStars(good); document.getElementById('chk').hidden=true;
+      fb.className='fb '+(good===6?'good':'bad'); fb.textContent=good===6?'Sans faute !':good+' sur 6.';
+      petEnd(VC,0,VSTEPS,vFinal);
+    });
+  }
+  /* révision 2 : ce qui change, ce qui reste */
+  var VTAB={jouer:'jou',grimper:'grimp',demander:'demand',chanter:'chant'};
+  var VPRES=['e','es','e','ons','ez','ent'], VIMP=['ais','ais','ait','ions','iez','aient'];
+  function vExplore(){
+    setSteps(5,1);
+    var names=Object.keys(VTAB), cur=names[0], seen={}, stage=0; seen[cur]=1;
+    app.innerHTML='<div class="card">'+PH_R+'<h2>2. Ce qui change, ce qui reste</h2><p class="hint">Choisis un verbe. Compare le <b>présent</b> et l\'<b>imparfait</b> : le <b class="cr">radical</b> est en bleu, la <b class="ce">terminaison</b> en rouge. Essaie plusieurs verbes !</p>'
+      +'<div class="row" id="vbs"></div><div class="vt" id="vt"></div><div id="qq"></div></div>';
+    var vbs=document.getElementById('vbs'), vt=document.getElementById('vt'), btns=[];
+    names.forEach(function(n){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=n;
+      b.addEventListener('click',function(){cur=n; seen[n]=1; draw(); if(stage===0&&Object.keys(seen).length>=2){stage=1; question(0);}});
+      vbs.appendChild(b); btns.push(b);
+    });
+    function draw(){
+      var r=VTAB[cur], h='<div class="vh"></div><div class="vh">présent</div><div class="vh">imparfait</div>';
+      btns.forEach(function(b,i){b.classList.toggle('sel',names[i]===cur);});
+      for(var p=0;p<6;p++)h+='<div class="vp">'+PR[p]+'</div><div class="vc"><span class="cr">'+r+'</span><span class="ce">'+VPRES[p]+'</span></div><div class="vc"><span class="cr">'+r+'</span><span class="ce">'+VIMP[p]+'</span></div>';
+      vt.innerHTML=h;
+    }
+    var Q=[
+      {q:'Quand je change de personne ou de temps, qu\'est-ce qui change ?',good:'la terminaison (en rouge)',bad:['le radical (en bleu)','tout le mot'],key:'verb:term',ok:'Oui ! La terminaison change selon la personne et selon le temps.',no:'Regarde la partie bleue d\'un même verbe : elle ne bouge pas.'},
+      {q:'Le radical (en bleu) reste pareil. À quoi sert-il ?',good:'Il donne le sens du verbe (jouer, grimper…)',bad:['Il dit qui fait l\'action','Il dit quand ça se passe'],key:'verb:rad',ok:'Oui ! Le radical donne le sens du verbe. La terminaison dit qui et quand.',no:'Pense à ce qui reste dans tous les mots : jou-e, jou-ait… on voit toujours l\'action de jouer.'}
+    ];
+    function question(n){
+      var q=Q[n], tries=0, solved=false, box=document.createElement('div');
+      box.innerHTML='<p class="legend" style="margin-top:14px">'+q.q+'</p><div class="row"></div><p class="fb" aria-live="polite"></p>';
+      document.getElementById('qq').appendChild(box);
+      var row=box.querySelector('.row'), fb=box.querySelector('.fb');
+      shuffle([q.good].concat(q.bad)).forEach(function(t){
+        var o=document.createElement('button'); o.type='button'; o.className='opt'; o.textContent=t;
+        o.addEventListener('click',function(){
+          if(solved)return; tries++;
+          if(t===q.good){
+            solved=true; o.classList.add('good'); var pt=tries===1?1:0; vScores[1]+=pt; rec(q.key,pt===1); addStars(pt);
+            fb.className='fb good'; fb.textContent=q.ok;
+            if(n===0)question(1);else petEnd(VC,1,VSTEPS,vFinal);
+          }else{o.classList.add('bad'); fb.className='fb bad'; fb.textContent=q.no;}
+        });
+        row.appendChild(o);
+      });
+    }
+    draw();
+  }
+  /* révision 3 : le radical vient de l'infinitif */
+  var INFS=[{i:'grimper',r:'grimp',o:['grimp','grimpe','grimper']},{i:'grandir',r:'grand',o:['grand','grandi','grandir']},{i:'jouer',r:'jou',o:['jou','joue','jouer']},{i:'faire',r:'fai',o:['fai','fair','faire']},{i:'chanter',r:'chant',o:['chant','chante','chanter']},{i:'demander',r:'demand',o:['demand','demande','demander']},{i:'finir',r:'fin',o:['fin','fini','finir']}];
+  function vInf(){
+    mcScreen({n:5,i:2,phase:PH_R,title:'3. Le radical et l\'infinitif',hint:'On enlève la fin de l\'infinitif pour trouver le radical. Touche le bon radical.',
+      items:shuffle(INFS).slice(0,5).map(function(x){return {q:'Infinitif : <b>'+x.i+'</b>. Quel est le radical ?',opts:x.o,ok:x.r,key:'verb:inf',ex:x.r+'-'+x.i.slice(x.r.length)+'.'};}),
+      done:function(g){vScores[2]=g; petEnd(VC,2,VSTEPS,vFinal);}});
+  }
+  /* appliqué 1 : compléter la terminaison */
+  var FINS=[
+    {p:'tu',r:'grimp',t:'présent',a:'es'},{p:'nous',r:'grimp',t:'présent',a:'ons'},{p:'ils',r:'grimp',t:'présent',a:'ent'},
+    {p:'elle',r:'demand',t:'imparfait',a:'ait'},{p:'elle',r:'demand',t:'présent',a:'e'},{p:'elle',r:'demander',t:'futur',a:'a'},
+    {p:'je',r:'coll',t:'imparfait',a:'ais'},{p:'il',r:'jou',t:'imparfait',a:'ait'},{p:'nous',r:'jou',t:'présent',a:'ons'},{p:'nous',r:'jouer',t:'futur',a:'ons'}
+  ];
+  function vFin(){
+    setSteps(5,3);
+    var items=pickAdaptive(FINS.map(function(f){f.key='verb:fin:'+f.t;return f;}),6), checked=false;
+    var html='<div class="card">'+PH_A+'<h2>4. Complète la terminaison</h2><p class="hint">Écris la terminaison qui manque (juste la fin du mot).</p>';
+    items.forEach(function(f,i){
+      html+='<div class="q" id="f'+i+'"><span class="txt">'+f.p+' <b class="cr">'+f.r+'</b>-<input class="tx" style="width:6rem" id="fi'+i+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminaison '+(i+1)+'"> <i>('+f.t+')</i></span><span class="res" aria-live="polite"></span></div>';
+    });
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div></div>';
+    app.innerHTML=html;
+    function doCheck(){
+      if(checked)return; checked=true; var good=0;
+      items.forEach(function(f,i){
+        var box=document.getElementById('f'+i), inp=document.getElementById('fi'+i), res=box.querySelector('.res');
+        var ok=norm(inp.value.replace(/^-/,''))===norm(f.a);
+        rec(f.key,ok); if(ok)good++;
+        inp.readOnly=true; box.className='q '+(ok?'ok':'no');
+        res.textContent=(ok?'Bravo ! ':'Réponse : ')+f.p+' '+f.r+'-'+f.a;
+      });
+      vScores[3]=good; addStars(good); document.getElementById('chk').hidden=true;
+      petEnd(VC,3,VSTEPS,vFinal);
+    }
+    document.getElementById('chk').addEventListener('click',doCheck);
+    app.querySelectorAll('input').forEach(function(inp,i,all){
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(i<all.length-1)all[i+1].focus();else doCheck();}});
+    });
+  }
+  /* appliqué 2 : l'intrus (le mot qui n'a pas le même radical) */
+  var INTR=[
+    {o:['grimpait','grimpons','grimpent','grandit'],x:'grandit',ex:'Les autres ont le radical grimp-.'},
+    {o:['jouait','joue','jouons','mangeait'],x:'mangeait',ex:'Les autres ont le radical jou-.'},
+    {o:['demandait','demande','demandons','chantait'],x:'chantait',ex:'Les autres ont le radical demand-.'},
+    {o:['collait','colle','collons','tombait'],x:'tombait',ex:'Les autres ont le radical coll-.'},
+    {o:['chantons','chantait','chante','dansait'],x:'dansait',ex:'Les autres ont le radical chant-.'}
+  ];
+  function vIntrus(){
+    mcScreen({n:5,i:4,phase:PH_A,title:'5. L\'intrus',hint:'Trois verbes ont le même radical, donc le même sens. Touche celui qui n\'a pas le même radical.',
+      items:shuffle(INTR).slice(0,4).map(function(x){return {q:'Quel est l\'intrus ?',opts:x.o,ok:x.x,key:'verb:rad',ex:x.ex};}),
+      done:function(g){vScores[4]=g; petEnd(VC,4,VSTEPS,vFinal);}});
+  }
+  VSTEPS=[vCut,vExplore,vInf,vFin,vIntrus];
+
+  /* ---------- Leçon : le déterminant ---------- */
+  var dScores=[0,0,0,0,0], dTotals=[3,9,6,6,6];
+  var D_LABELS=['Repérer','Trier','Nombre et genre','Compléter','Le test'];
+  var DSTEPS=[];
+  function dFinal(){showFinal(dScores,dTotals,D_LABELS,startDet);}
+  function startDet(){
+    dScores=[0,0,0,0,0];
+    openLesson('Le déterminant',
+      '<p>Le <b class="cd">déterminant</b> accompagne le <b class="ce">nom</b> dans le groupe nominal. Il est placé <b>avant</b> le nom.</p>'
+      +'<p>Il indique le <b>nombre</b> : une carotte (singulier), des cousins (pluriel). Il indique parfois le <b>genre</b> : une clé (féminin), un cousin (masculin).</p>'
+      +'<p><b>Test :</b> c\'est un déterminant s\'il peut être remplacé par <b>le, la, un, une, les</b> ou <b>des</b>.</p>'
+      +'<table><tr><th>féminins</th><th>masculins</th><th>pluriels</th></tr><tr><td>une, la, l\', cette, ma, ta, sa</td><td>un, le, l\', ce, cet, son, mon, ton</td><td>les, des, mes, tes, ses, nos, vos, plusieurs, quelques, leurs</td></tr></table>',5);
+    dRepere();
+  }
+  /* révision 1 : repérer les déterminants dans une phrase */
+  var REPS=[
+    {s:'Ce crocodile a fait quelques bêtises dans sa classe.',d:['Ce','quelques','sa'],r:'Le crocodile a fait des bêtises dans une classe.'},
+    {s:'Mon frère mange une pomme rouge.',d:['Mon','une'],r:'Le frère mange la pomme rouge.'},
+    {s:'Les cousins de Léa adorent leurs vacances.',d:['Les','leurs'],r:'Les cousins de Léa adorent des vacances.'},
+    {s:'Cette clé ouvre la porte.',d:['Cette','la'],r:'La clé ouvre la porte.'},
+    {s:'Tes amis ont mangé plusieurs gâteaux.',d:['Tes','plusieurs'],r:'Les amis ont mangé des gâteaux.'}
+  ];
+  function dRepere(){
+    setSteps(5,0);
+    var items=shuffle(REPS).slice(0,3), sel=items.map(function(){return {};}), done=false;
+    var html='<div class="card">'+PH_R+'<h2>1. Repère les déterminants</h2><p class="hint">Dans chaque phrase, touche les <b class="cd">déterminants</b> (les petits mots placés avant le nom).</p>';
+    items.forEach(function(it,i){
+      html+='<div class="dq" id="s'+i+'"><div class="row">';
+      it.s.replace(/\.$/,'').split(' ').forEach(function(w,j){html+='<button type="button" class="opt wd" data-i="'+i+'" data-j="'+j+'">'+w+'</button>';});
+      html+='</div><p class="res" aria-live="polite"></p></div>';
+    });
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    app.innerHTML=html;
+    app.querySelectorAll('.wd').forEach(function(b){
+      b.addEventListener('click',function(){
+        if(done)return; var i=+b.dataset.i, j=b.dataset.j;
+        if(sel[i][j]){delete sel[i][j];}else sel[i][j]=1;
+        b.classList.toggle('sel',!!sel[i][j]);
+      });
+    });
+    document.getElementById('chk').addEventListener('click',function(){
+      if(done)return; done=true; var good=0;
+      items.forEach(function(it,i){
+        var box=document.getElementById('s'+i), words=it.s.replace(/\.$/,'').split(' '), ok=true;
+        box.querySelectorAll('.wd').forEach(function(b){
+          var j=+b.dataset.j, isD=it.d.indexOf(words[j])>=0, chosen=!!sel[i][j];
+          b.classList.remove('sel'); b.disabled=true;
+          if(isD)b.classList.add('good'); else if(chosen)b.classList.add('bad');
+          if(isD!==chosen)ok=false;
+        });
+        rec('det:rep',ok); if(ok)good++;
+        var res=box.querySelector('.res'); res.className='res fb '+(ok?'good':'bad');
+        res.textContent=(ok?'Bravo ! ':'Pas tout à fait. ')+'Test du remplacement : '+it.r;
+      });
+      dScores[0]=good; addStars(good); document.getElementById('chk').hidden=true;
+      var fb=document.getElementById('fb'); fb.className='fb '+(good===3?'good':'bad'); fb.textContent=good===3?'Sans faute !':good+' sur 3.';
+      petEnd(DC,0,DSTEPS,dFinal);
+    });
+  }
+  /* révision 2 : trier les déterminants (féminin, masculin, pluriel) */
+  var DCARDS={fem:['une','la','cette','ma','ta','sa'],masc:['un','le','ce','cet','son','mon','ton'],plur:['les','des','mes','tes','ses','nos','vos','plusieurs','quelques','leurs']};
+  var DBOX=[{k:'fem',t:'singulier féminin'},{k:'masc',t:'singulier masculin'},{k:'plur',t:'pluriel'}];
+  function dSort(){
+    setSteps(5,1);
+    var cards=[];
+    ['fem','masc','plur'].forEach(function(k){shuffle(DCARDS[k]).slice(0,3).forEach(function(w){cards.push({w:w,k:k,miss:false});});});
+    cards=shuffle(cards);
+    var selC=null, left=cards.length, good=0;
+    app.innerHTML='<div class="card">'+PH_R+'<h2>2. Trie les déterminants</h2><p class="hint">Touche un déterminant, puis la boîte où il va. Tu corriges tout de suite.</p>'
+      +'<div class="row" id="cds"></div><div class="sb" id="sb"></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    var cds=document.getElementById('cds'), sb=document.getElementById('sb'), fb=document.getElementById('fb');
+    DBOX.forEach(function(b){
+      var d=document.createElement('button'); d.type='button'; d.className='sbx'; d.dataset.k=b.k; d.innerHTML='<b>'+b.t+'</b><span class="in"></span>';
+      d.addEventListener('click',function(){
+        if(!selC)return;
+        var c=selC.c, btn=selC.b;
+        if(c.k===b.k){
+          if(!c.miss)good++; rec('det:'+c.k,!c.miss);
+          btn.remove(); selC=null; left--;
+          var s=document.createElement('span'); s.className='ok'; s.textContent=c.w; d.querySelector('.in').appendChild(s);
+          fb.className='fb good'; fb.textContent='Oui ! « '+c.w+' » : '+b.t+'.';
+          if(left===0){dScores[1]=good; addStars(good); petEnd(DC,1,DSTEPS,dFinal);}
+        }else{
+          if(!c.miss){c.miss=true; rec('det:'+c.k,false);}
+          d.classList.remove('no'); void d.offsetWidth; d.classList.add('no');
+          fb.className='fb bad'; fb.textContent='« '+c.w+' » ne va pas dans cette boîte. Réessaie.';
+        }
+      });
+      sb.appendChild(d);
+    });
+    cards.forEach(function(c){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=c.w;
+      b.addEventListener('click',function(){
+        cds.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); selC={c:c,b:b};
+      });
+      cds.appendChild(b);
+    });
+  }
+  /* révision 3 : ce que dit le déterminant (nombre et genre) */
+  var DNG=[
+    {q:'<b>une carotte</b> : le nom est…',o:['singulier','pluriel'],a:'singulier',key:'det:nombre',ex:'« une » est au singulier.'},
+    {q:'<b>des cousins</b> : le nom est…',o:['singulier','pluriel'],a:'pluriel',key:'det:nombre',ex:'« des » est au pluriel.'},
+    {q:'<b>quelques bêtises</b> : le nom est…',o:['singulier','pluriel'],a:'pluriel',key:'det:nombre',ex:'« quelques » est au pluriel.'},
+    {q:'<b>une clé</b> : le nom est…',o:['féminin','masculin','on ne sait pas'],a:'féminin',key:'det:genre',ex:'« une » est féminin.'},
+    {q:'<b>un cousin</b> : le nom est…',o:['féminin','masculin','on ne sait pas'],a:'masculin',key:'det:genre',ex:'« un » est masculin.'},
+    {q:'<b>sa classe</b> : le nom est…',o:['féminin','masculin','on ne sait pas'],a:'féminin',key:'det:genre',ex:'« sa » est féminin.'},
+    {q:'<b>mon chien</b> : le nom est…',o:['féminin','masculin','on ne sait pas'],a:'masculin',key:'det:genre',ex:'« mon » est masculin.'},
+    {q:'<b>les chats</b> : le genre du nom est…',o:['féminin','masculin','on ne sait pas'],a:'on ne sait pas',key:'det:genre',ex:'« les » ne dit rien sur le genre : le déterminant indique seulement parfois le genre.'}
+  ];
+  function dNG(){
+    mcScreen({n:5,i:2,phase:PH_R,title:'3. Ce que dit le déterminant',hint:'Le déterminant donne le nombre du nom, et parfois son genre.',
+      items:pickAdaptive(DNG.map(function(x){return {q:x.q,opts:x.o,ok:x.a,key:x.key,ex:x.ex,keep:true};}),6),
+      done:function(g){dScores[2]=g; petEnd(DC,2,DSTEPS,dFinal);}});
+  }
+  /* appliqué 1 : compléter avec le bon déterminant */
+  var DFILL=[
+    {s:'____ clé est sur la table.',o:['Une','Un','Des','Mon'],a:'Une',key:'det:fem',ex:'clé est féminin singulier.'},
+    {s:'____ cousin joue au foot.',o:['Un','Une','Des','Ma'],a:'Un',key:'det:masc',ex:'cousin est masculin singulier.'},
+    {s:'Elle a perdu ____ crayons.',o:['ses','sa','son','cet'],a:'ses',key:'det:plur',ex:'crayons est au pluriel.'},
+    {s:'____ chien aboie fort.',o:['Mon','Ma','Mes','Cette'],a:'Mon',key:'det:masc',ex:'chien est masculin singulier.'},
+    {s:'J\'ai vu ____ girafe au zoo.',o:['une','un','des','ce'],a:'une',key:'det:fem',ex:'girafe est féminin singulier.'},
+    {s:'____ élèves chantent.',o:['Les','Le','La','Cet'],a:'Les',key:'det:plur',ex:'élèves est au pluriel.'},
+    {s:'Nous écoutons ____ musique.',o:['la','le','les','son'],a:'la',key:'det:fem',ex:'musique est féminin singulier.'},
+    {s:'____ arbre est très grand.',o:['Cet','Cette','Des','Ma'],a:'Cet',key:'det:masc',ex:'arbre est masculin singulier.'}
+  ];
+  function dFill(){
+    mcScreen({n:5,i:3,phase:PH_A,title:'4. Complète avec le bon déterminant',hint:'Regarde le nom : singulier ou pluriel, masculin ou féminin ? Touche le bon déterminant.',
+      items:pickAdaptive(DFILL.map(function(x){return {q:x.s.replace('____','<b>____</b>'),opts:x.o,ok:x.a,key:x.key,ex:x.ex};}),6),
+      done:function(g){dScores[3]=g; petEnd(DC,3,DSTEPS,dFinal);}});
+  }
+  /* appliqué 2 : le test du remplacement */
+  var DTEST=[
+    {s:'Ma sœur lit un livre.',w:'Ma',a:'oui',ex:'On peut dire « La sœur » : c\'est un déterminant.'},
+    {s:'Ma sœur lit un livre.',w:'sœur',a:'non',ex:'C\'est le nom, pas le déterminant.'},
+    {s:'Les enfants ont quelques jouets.',w:'quelques',a:'oui',ex:'On peut dire « des jouets » : c\'est un déterminant.'},
+    {s:'Le chat dort sur le canapé rouge.',w:'rouge',a:'non',ex:'On ne peut pas dire « le canapé le ». Ce n\'est pas un déterminant.'},
+    {s:'Nous écoutons cette chanson.',w:'cette',a:'oui',ex:'On peut dire « la chanson » : c\'est un déterminant.'},
+    {s:'Tes amis arrivent demain.',w:'amis',a:'non',ex:'C\'est le nom. Le déterminant, c\'est « Tes ».'},
+    {s:'Il a perdu ses clés.',w:'ses',a:'oui',ex:'On peut dire « les clés » : c\'est un déterminant.'},
+    {s:'La petite fille chante.',w:'petite',a:'non',ex:'« petite » décrit la fille, ce n\'est pas un déterminant.'}
+  ];
+  function dTest(){
+    mcScreen({n:5,i:4,phase:PH_A,title:'5. Le test du remplacement',hint:'Le mot en gras peut-il être remplacé par le, la, un, une, les ou des ? Si oui, c\'est un déterminant.',
+      items:pickAdaptive(DTEST.map(function(x){return {q:'« '+x.s.replace(x.w,'<b>'+x.w+'</b>')+' » : <b>'+x.w+'</b> est un déterminant ?',opts:['oui','non'],ok:x.a,key:'det:test',ex:x.ex,keep:true};}),6),
+      done:function(g){dScores[4]=g; petEnd(DC,4,DSTEPS,dFinal);}});
+  }
+  DSTEPS=[dRepere,dSort,dNG,dFill,dTest];
+
+
+  /* ---------- Entraînement d'Eliott : réglé sur ses points faibles ---------- */
+  var ELIST=['verb:','det:'];
+  function eWeak(){return weakList().filter(function(k){return k.indexOf('verb:')===0||k.indexOf('det:')===0;});}
+  function mkInfs(){return INFS.map(function(x){return {q:'Infinitif : <b>'+x.i+'</b>. Quel est le radical ?',opts:x.o,ok:x.r,key:'verb:inf',ex:x.r+'-'+x.i.slice(x.r.length)+'.'};});}
+  function mkIntr(){return INTR.map(function(x){return {q:'Quel est l\'intrus (radical différent) ?',opts:x.o,ok:x.x,key:'verb:rad',ex:x.ex};});}
+  function mkFins(){return FINS.map(function(f){
+    var pool=['e','es','ent','ons','ez','a','ais','ait','ions','aient'], o=[f.a];
+    shuffle(pool).forEach(function(p){if(o.length<4&&o.indexOf(p)<0)o.push(p);});
+    return {q:f.p+' <b class="cr">'+f.r+'</b>-<b>…</b> <i>('+f.t+')</i>',opts:o,ok:f.a,key:'verb:fin:'+f.t,ex:f.p+' '+f.r+'-'+f.a+'.'};});}
+  function mkDfill(){return DFILL.map(function(x){return {q:x.s.replace('____','<b>____</b>'),opts:x.o,ok:x.a,key:x.key,ex:x.ex};});}
+  function mkDng(){return DNG.map(function(x){return {q:x.q,opts:x.o,ok:x.a,key:x.key,ex:x.ex,keep:true};});}
+  function mkDtest(){return DTEST.map(function(x){return {q:'« '+x.s.replace(x.w,'<b>'+x.w+'</b>')+' » : <b>'+x.w+'</b> est un déterminant ?',opts:['oui','non'],ok:x.a,key:'det:test',ex:x.ex,keep:true};});}
+  var trE=[0,0];
+  function startTrainE(){
+    trE=[0,0]; curLesson='Entraînement (Eliott)';
+    openLesson('S\'entraîner : verbe et déterminant','<p>Ces exercices sont choisis selon tes points faibles. Courage !</p>',2);
+    mcScreen({n:2,i:0,phase:PH_A,title:'Entraînement 1 : le verbe',hint:'Radical, terminaison et infinitif.',
+      items:pickAdaptive(mkInfs().concat(mkIntr(),mkFins()),8),
+      done:function(g){trE[0]=g; var host=app.firstChild; nextBtn('Suite',trainE2,host);}});
+  }
+  function trainE2(){
+    mcScreen({n:2,i:1,phase:PH_A,title:'Entraînement 2 : le déterminant',hint:'Nombre, genre et test du remplacement.',
+      items:pickAdaptive(mkDfill().concat(mkDng(),mkDtest()),8),
+      done:function(g){trE[1]=g; nextBtn('Voir mon score',function(){showFinal(trE,[8,8],['Le verbe','Le déterminant'],startTrainE);},app.firstChild);}});
+  }
+  function chooser(){
+    title.textContent='Mes révisions'; memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
+    app.innerHTML='<div class="card"><h2>Qui révise ?</h2><div class="lessons"><button class="lesson" type="button" id="p-el"><b>Éléonore</b></button><button class="lesson l2" type="button" id="p-eli"><b>Eliott</b></button></div></div>';
+    document.getElementById('p-el').addEventListener('click',function(){location.href=location.pathname+'?p=eleonore';});
+    document.getElementById('p-eli').addEventListener('click',function(){location.href=location.pathname+'?p=eliott';});
+  }
+
   /* accueil */
   function teamHTML(){
     var h='<div class="team">';
@@ -307,7 +729,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     return h+'</ul>';
   }
   function showBilan(){
-    var keys=Object.keys(gaps), d=new Date(), lines=['Bilan d\'Éléonore du '+d.toLocaleDateString('fr-FR')+' (étoiles : '+totalStars+', créatures : '+nbCaught()+'/'+ALL.length+')'];
+    var keys=Object.keys(gaps), d=new Date(), lines=['Bilan d\''+(prof==='eliott'?'Eliott':'Éléonore')+' du '+d.toLocaleDateString('fr-FR')+' (étoiles : '+totalStars+', créatures : '+nbCaught()+'/'+ALL.length+')'];
     var w=weakList(), good=keys.filter(function(k){return w.indexOf(k)<0&&gaps[k][0]>0;});
     lines.push('');
     lines.push(w.length?'À retravailler :':'À retravailler : rien pour l\'instant.');
@@ -327,19 +749,22 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
     app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'
-      +'<div class="lessons"><button class="lesson" type="button" id="go-masses"><b>Les masses</b><span>kg, g, mg, quintal, tonne</span></button>'
-      +'<button class="lesson l2" type="button" id="go-seg"><b>Mesurer un segment</b><span>règle, cm, mm</span></button>'
-      +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button>'
-      +'<button class="lesson l4" type="button" id="go-train"><b>S\'entraîner : l\'imparfait</b><span>'+(impWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>'
+      +(prof==='eliott'
+        ?'<div class="lessons"><button class="lesson" type="button" id="go-verbe"><b>Le verbe</b><span>radical et terminaison</span></button>'
+         +'<button class="lesson l2" type="button" id="go-det"><b>Le déterminant</b><span>le, la, un, une, les, des…</span></button>'
+         +'<button class="lesson l4" type="button" id="go-trainE"><b>S\'entraîner</b><span>'+(eWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>'
+        :'<div class="lessons"><button class="lesson" type="button" id="go-masses"><b>Les masses</b><span>kg, g, mg, quintal, tonne</span></button>'
+         +'<button class="lesson l2" type="button" id="go-seg"><b>Mesurer un segment</b><span>règle, cm, mm</span></button>'
+         +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button>'
+         +'<button class="lesson l4" type="button" id="go-train"><b>S\'entraîner : l\'imparfait</b><span>'+(impWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>')
       +weakHTML()
       +'<h2>Mon équipe : '+nbCaught()+' / '+ALL.length+'</h2>'+teamHTML()
       +'<p class="note">Les nouvelles leçons arriveront ici.</p>'
       +'<div class="actions"><button class="btn" type="button" id="bilan">Bilan pour papa</button></div><div id="bilanBox"></div></div>';
     document.getElementById('bilan').addEventListener('click',showBilan);
-    document.getElementById('go-masses').addEventListener('click',startMasses);
-    document.getElementById('go-seg').addEventListener('click',startSegment);
-    document.getElementById('go-imp').addEventListener('click',startImparfait);
-    document.getElementById('go-train').addEventListener('click',startTrain);
+    function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',f);}
+    on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
+    on('go-verbe',startVerbe);on('go-det',startDet);on('go-trainE',startTrainE);
   }
   homeBtn.addEventListener('click',home);
 
@@ -1194,7 +1619,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     });
   }
 
-  home();
+  if(prof)home();else chooser();
 })();
 </script>
 </body>
