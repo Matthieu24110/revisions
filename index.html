@@ -1547,14 +1547,36 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     }
     return out;
   }
-  var trScores=[0,0];
+  var trScores=[0,0], trO=0, trN=2;
+  /* étape 0 (si points faibles) : pas à pas, on cherche le radical puis la terminaison, avec la règle sous les yeux */
+  function trainWarm(){
+    var picks=[];
+    for(var i=0;i<4;i++){
+      var g=wpick([1,2,3],function(g){return .4+3*weak('imp:conj:'+g)+(g===2?.3+3*weak('imp:iss'):0);});
+      var vs=VERBS.filter(function(v){return v.g===g&&picks.every(function(x){return x.v!==v;});});
+      var p=wpick([0,1,2,3,4,5],function(p){return .4+4*weak(eKey(p));});
+      picks.push({v:vs[Math.floor(Math.random()*vs.length)],p:p});
+    }
+    var items=[];
+    picks.forEach(function(x){
+      var v=x.v, rk=v.g===2?'imp:iss':'imp:rad';
+      items.push({q:'<b>'+v.inf+'</b> : à « nous » on dit <b>'+v.nous+'</b>. On enlève <b>-ons</b> : quel est le radical ?',opts:[v.rad].concat(v.alt),ok:v.rad,key:rk,
+        ex:'Le radical est '+v.rad+(v.g===2?' (au 2e groupe, on garde « iss » partout).':'.')});
+      var pool=['ais','ait','ions','iez','aient'], o=[END[x.p]];
+      shuffle(pool).forEach(function(e){if(o.length<4&&o.indexOf(e)<0)o.push(e);});
+      items.push({q:PR[x.p]+' <b class="cr">'+v.rad+'</b>-<b>…</b> : quelle terminaison ?',opts:o,ok:END[x.p],key:eKey(x.p),
+        ex:'Avec « '+PR[x.p]+' » : -'+END[x.p]+'. '+PR[x.p]+' '+word(v,x.p)+'.'});
+    });
+    mcScreen({n:trN,i:0,phase:PH_R,title:'Pas à pas : radical, puis terminaison',hint:'On construit le verbe en deux temps, sur tes points faibles. Touche la bonne réponse.',
+      items:items,done:function(g){trScores[0]=g; nextBtn('Suite : conjuguer',trainPart1,app.firstChild);}});
+  }
   function startTrain(){
-    trScores=[0,0];
-    openLesson('Entraînement : l\'imparfait',impMemo(),2);
-    trainPart1();
+    var warm=impWeak().length>0; trO=warm?1:0; trN=warm?3:2; trScores=warm?[0,0,0]:[0,0];
+    openLesson('Entraînement : l\'imparfait',impMemo(),trN);
+    if(warm)trainWarm();else trainPart1();
   }
   function trainPart1(){
-    setSteps(2,0);
+    setSteps(trN,trO);
     var qs=trainConj(8), checked=false;
     var w=impWeak(), hint=w.length?'Cet entraînement insiste sur tes points faibles.':'Un mélange de tout ce qu\'il faut savoir sur l\'imparfait.';
     var html='<div class="card">'+PH_A+'<h2>Entraînement 1 : conjugue</h2><p class="hint">'+hint+' Écris le verbe à l\'imparfait (juste le mot).</p>';
@@ -1575,7 +1597,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
         else if(q.g===2&&norm(typed).indexOf('iss')<0){rec('imp:iss',false); res.textContent='Réponse : '+ans+'. Au 2e groupe, n\'oublie pas « iss » à toutes les personnes.';}
         else res.textContent='Réponse : '+ans+'. Avec « '+PR[q.p]+' », la terminaison est -'+END[q.p]+'.';
       });
-      trScores[0]=good; addStars(good);
+      trScores[trO]=good; addStars(good);
       var b=document.getElementById('chk'); b.textContent='Partie suivante'; b.onclick=trainPart2;
     }
     document.getElementById('chk').onclick=doCheck;
@@ -1584,7 +1606,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     });
   }
   function trainPart2(){
-    setSteps(2,1);
+    setSteps(trN,trO+1);
     var items=pickAdaptive(DET,6), sel=items.map(function(){return null;}), done=false;
     app.innerHTML='<div class="card">'+PH_A+'<h2>Entraînement 2 : le détective</h2><p class="hint">Dans chaque phrase, touche le mot qui est bien écrit à l\'imparfait.</p><div id="dl"></div>'
       +'<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
@@ -1613,9 +1635,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
         });
         res.className='res '+(ok?'fb good':'fb bad'); res.textContent=ok?'Bravo !':'La bonne forme : '+it.ok+'.';
       });
-      trScores[1]=good; addStars(good);
+      trScores[trO+1]=good; addStars(good);
       document.getElementById('chk').hidden=true;
-      nextBtn('Voir mon score',function(){showFinal(trScores,[8,6],['Conjuguer','Le détective'],startTrain);},app.firstChild);
+      nextBtn('Voir mon score',function(){showFinal(trScores,trO?[8,8,6]:[8,6],trO?['Pas à pas','Conjuguer','Le détective']:['Conjuguer','Le détective'],startTrain);},app.firstChild);
     });
   }
 
