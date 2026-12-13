@@ -146,7 +146,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .opt.cr,.opt.ce,.opt.ci{font-family:var(--display);font-size:1.4rem}
 .opt.cr.sel,.opt.ce.sel{background:var(--sel)}
 .q input.tx{width:13rem;text-align:left}
-.fig{display:block;margin:6px 0 10px}.opt.used{opacity:.35}.q .res{font-weight:800;flex-basis:100%}.dq .row{display:flex;flex-wrap:wrap;gap:10px}
+.fig{display:block;margin:6px 0 10px}
+.bd{font-style:normal;font-weight:800;font-size:.95rem;align-self:flex-start;margin-top:4px;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+.bd.or{background:#ffd23f}.bd.argent{background:#e3e8f2}.bd.bronze{background:#f2c08f}.bd.try{background:#fff;opacity:.85}.bd.new{background:#fff;opacity:.7}
+.daily{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font-family:var(--body);color:var(--ink);padding:12px 18px;margin:12px 0;border:3px solid var(--ink);border-radius:18px;background:#ffe08a;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.daily b{font-family:var(--display);font-size:1.5rem}.daily span{font-weight:800}.daily.done{background:var(--good-bg);box-shadow:none;cursor:default}
+.mission,.papa{border:3px dashed var(--ink);border-radius:18px;padding:10px 16px;margin:12px 0;background:#f4f8ff}
+.mission b,.papa b{font-family:var(--display);font-size:1.3rem}.mission p,.papa p{font-weight:700;margin:6px 0}.mission.done{background:var(--good-bg);border-style:solid}
+.rec{font-weight:800;font-size:1.15rem}.rec.good{color:var(--good)}.rq{font-weight:800;font-size:1.4rem}.opt.used{opacity:.35}.q .res{font-weight:800;flex-basis:100%}.dq .row{display:flex;flex-wrap:wrap;gap:10px}
 .dq{padding:10px 0;border-bottom:3px dashed var(--line)}
 .dq:last-of-type{border-bottom:0}
 .dq .txt{font-weight:800;font-size:1.3rem;margin:0 0 8px}
@@ -301,7 +308,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   function rec(key,ok){
     var g=gaps[key]||[0,0]; g[ok?0:1]++;
     if(g[0]+g[1]>12){g[0]=Math.round(g[0]/2);g[1]=Math.round(g[1]/2);}
-    gaps[key]=g; save(K('rev_gaps'),gaps);
+    gaps[key]=g; save(K('rev_gaps'),gaps); boxRec(key,ok);
     logEv({skill:label(key),ok:ok});
   }
   function weak(key){var g=gaps[key];return g?g[1]/(g[0]+g[1]+1):0;}
@@ -1065,6 +1072,122 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     mcScreen({n:1,i:0,phase:PH_A,title:'Défi éclair',hint:'8 questions. Capsule bronze à 4, argent à 6, or à 8 sans faute.',items:items,
       done:function(g){nextBtn('Voir mon score',function(){showFinal([g],[8],['Défi éclair'],startEclair);},app.firstChild);}});
   }
+  /* =========================== MÉMORISER ET SE DÉPASSER =========================== */
+  /* cartes accomplies : meilleur score par carte de l'accueil */
+  var best=load(K('rev_best'),{}), curBtn='';
+  function medal(r){return r>=.9?'or':r>=.7?'argent':r>=.5?'bronze':'';}
+  function badgeHTML(id){
+    var b=best[id]; if(b==null)return '<em class="bd new">À faire</em>';
+    var m=medal(b);
+    return '<em class="bd '+(m||'try')+'">'+(m?'✓ '+m:'Essayée')+' · record '+Math.round(b*100)+' %</em>';
+  }
+  function saveBest(r){
+    if(!curBtn)return '';
+    var old=best[curBtn];
+    if(old==null||r>old){best[curBtn]=r; save(K('rev_best'),best);
+      return old==null?'<p class="rec good">Carte accomplie : record '+Math.round(r*100)+' %. '+(medal(r)?'Médaille '+medal(r)+' !':'Vise 50 % pour la médaille bronze.')+'</p>'
+        :'<p class="rec good">Nouveau record : '+Math.round(r*100)+' % (avant : '+Math.round(old*100)+' %) !</p>';}
+    var nx=old<.5?.5:old<.7?.7:old<.9?.9:1;
+    return '<p class="rec">Ton record : '+Math.round(old*100)+' %. '+(old>=1?'Tu l\'as déjà au maximum : refais-la sans faute pour le garder en tête.':'Prochain palier : '+Math.round(nx*100)+' % ('+medal(nx)+').')+'</p>';
+  }
+  /* rappel espacé : chaque compétence a une boîte (1 à 5) ; plus elle est réussie, plus elle revient tard */
+  var box=load(K('rev_box'),{}), GAP_D=[0,0,1,3,7,14];
+  function boxRec(key,ok){var b=box[key]||{b:1,t:0}; b.b=ok?Math.min(5,b.b+1):1; b.t=Date.now(); box[key]=b; save(K('rev_box'),box);}
+  function due(key){var b=box[key]; if(!b)return false; return Date.now()-b.t>=GAP_D[b.b]*864e5-36e5;}
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  var streak=load(K('rev_streak'),{last:'',n:0});
+  function rappelDone(){return streak.last===today();}
+  function rappelItems(){
+    var bank=eclairBank(), dueI=shuffle(bank.filter(function(it){return due(it.key);})), out=[], keys={};
+    dueI.forEach(function(it){if(out.length<5&&!keys[it.key]){keys[it.key]=1;out.push(it);}});
+    if(out.length<5)pickAdaptive(bank.filter(function(it){return out.indexOf(it)<0;}),5-out.length).forEach(function(it){out.push(it);});
+    return out;
+  }
+  function startRappel(){
+    curBtn=''; curLesson='Rappel du jour';
+    var items=rappelItems(), i=0, good=0;
+    openLesson('Le rappel du jour','<p>Ton cerveau retient mieux quand il va chercher la réponse tout seul, et quand on revoit une notion quelques jours plus tard.</p><p>Alors : <b>réfléchis d\'abord</b>, réponds dans ta tête, puis seulement regarde les choix.</p>',items.length);
+    function one(){
+      setSteps(items.length,i);
+      var it=items[i];
+      app.innerHTML='<div class="card"><p class="phase">Rappel du jour</p><h2>Question '+(i+1)+' sur '+items.length+'</h2><p class="txt rq">'+it.q+'</p>'
+        +'<div id="think"><p class="hint">Réfléchis : quelle est la réponse ? Dis-la dans ta tête ou à voix haute.</p><div class="actions"><button class="btn primary" type="button" id="see">J\'ai ma réponse : voir les choix</button></div></div>'
+        +'<div class="row" id="ch" hidden></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+      document.getElementById('see').addEventListener('click',function(){
+        document.getElementById('think').hidden=true; var ch=document.getElementById('ch'); ch.hidden=false;
+        (it.keep?it.opts:shuffle(it.opts)).forEach(function(t){
+          var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=t;
+          b.addEventListener('click',function(){
+            if(ch.dataset.done)return; ch.dataset.done=1;
+            var ok=t===it.ok; rec(it.key,ok); if(ok){good++;addStars(2);}
+            ch.querySelectorAll('.opt').forEach(function(x){x.disabled=true; if(x.textContent===it.ok)x.classList.add('good'); else if(x===b)x.classList.add('bad');});
+            var fb=document.getElementById('fb'); fb.className='fb '+(ok?'good':'bad');
+            fb.textContent=(ok?'Bravo, tu t\'en souvenais ! +2 étoiles.':'La bonne réponse : '+it.ok+'. Elle reviendra demain.')+(it.ex?' '+it.ex:'');
+            nextBtn(i<items.length-1?'Question suivante':'Terminer',function(){i++; if(i<items.length)one(); else fin();},app.firstChild);
+          });
+          ch.appendChild(b);
+        });
+      });
+    }
+    function fin(){
+      var y=new Date(); y.setDate(y.getDate()-1); var yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+      streak.n=streak.last===yd?streak.n+1:1; streak.last=today(); save(K('rev_streak'),streak);
+      var bonus=streak.n>1&&streak.n%5===0; if(bonus)addStars(5);
+      logEv({type:'score',score:good+' / '+items.length,detail:'Rappel du jour (série de '+streak.n+' jour'+(streak.n>1?'s':'')+')'});
+      setSteps(items.length,items.length);
+      app.innerHTML='<div class="card final"><h2>Rappel du jour terminé</h2><div class="big">'+good+' / '+items.length+'</div>'
+        +'<p>Série : <b>'+streak.n+' jour'+(streak.n>1?'s':'')+' d\'affilée</b>.'+(bonus?' Bonus de série : +5 étoiles !':' Tous les 5 jours d\'affilée : +5 étoiles.')+'</p>'
+        +'<p>Ce que tu as raté reviendra demain. Ce que tu as réussi reviendra dans quelques jours, pour ne pas l\'oublier.</p>'
+        +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="toHome">Accueil</button></div></div>';
+      document.getElementById('toHome').addEventListener('click',home);
+    }
+    one();
+  }
+  function rappelHTML(){
+    if(rappelDone())return '<div class="daily done"><b>Rappel du jour : fait ✓</b><span>Série : '+streak.n+' jour'+(streak.n>1?'s':'')+'. Reviens demain !</span></div>';
+    return '<button class="daily" type="button" id="go-rappel"><b>Le rappel du jour</b><span>5 questions pour ne rien oublier'+(streak.n?' · série : '+streak.n+' jour'+(streak.n>1?'s':''):'')+'</span></button>';
+  }
+  /* mission maison : apprendre avec de vrais objets, et inverser les rôles */
+  var MISSIONS={
+    eleonore:[
+      'Avec un mètre ruban, mesure les 4 côtés de la table de la cuisine et calcule son périmètre. Écris l\'opération et l\'unité.',
+      'Trouve dans la maison 3 paires de droites parallèles et 3 paires de droites perpendiculaires. Montre-les à papa.',
+      'Pèse 3 objets de la cuisine, puis range-les du plus léger au plus lourd.',
+      'Invente une question piège sur le périmètre et pose-la à papa. Vérifie sa réponse !',
+      'Écris 5 grands nombres sur une feuille, mélange-les, puis range-les en ordre croissant puis décroissant. Papa vérifie.',
+      'Explique à papa la différence entre une droite et un segment, sans regarder l\'écran.',
+      'Mesure le périmètre de ton cahier en cm, puis en mm.',
+      'Raconte à papa ta journée d\'hier en 5 phrases à l\'imparfait.',
+      'Invente une question piège sur l\'imparfait pour papa (par exemple un verbe du 2e groupe). A-t-il trouvé ?',
+      'Trace un segment de 7 cm 5 mm avec ta règle, sans oublier de commencer au zéro.'
+    ],
+    eliott:[
+      'Dans un livre, trouve 5 verbes et coupe-les à voix haute : radical, terminaison.',
+      'Sur une boîte de céréales ou un emballage, trouve 5 déterminants. Montre-les à papa.',
+      'Invente une phrase avec un déterminant piège pour papa. Trouve-t-il le déterminant ?',
+      'Donne 5 verbes à l\'infinitif à papa et dis-lui leur radical.',
+      'Explique à papa ce qu\'est un radical, sans regarder l\'écran.',
+      'Range 5 jouets et dis pour chacun : « le », « la » ou « les » ? « un », « une » ou « des » ?',
+      'Invente une question piège sur le verbe pour papa. Vérifie sa réponse !',
+      'Conjugue « jouer » au présent avec nous, vous, ils, et montre la terminaison qui change.'
+    ]
+  };
+  var misDone=load(K('rev_mis'),{});
+  function missionToday(){
+    var L=MISSIONS[prof]||MISSIONS.eleonore, d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5);
+    return L[n%L.length];
+  }
+  function missionHTML(){
+    var m=missionToday(), done=misDone[today()];
+    return '<div class="mission'+(done?' done':'')+'"><b>Mission maison '+(done?'accomplie ✓':'du jour')+'</b><p>'+m+'</p>'
+      +(done?'':'<div class="actions"><button class="btn" type="button" id="misOk">Papa valide : mission faite (+4 étoiles)</button></div>')+'</div>';
+  }
+  /* défi papa : expliquer pour mieux retenir */
+  function papaHTML(sc,tot,labels){
+    var w=0,i,lo=2; for(i=0;i<sc.length;i++){var r=tot[i]?sc[i]/tot[i]:1; if(r<lo){lo=r;w=i;}}
+    return '<div class="papa"><b>Défi papa</b><p>Sans regarder l\'écran, explique à papa : <b>'+labels[w].toLowerCase()+'</b>. Comment on fait, et un exemple. Celui qui explique retient deux fois mieux.</p></div>';
+  }
+
   /* accueil */
   function teamHTML(){
     var h='<div class="team">';
@@ -1088,6 +1211,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     lines.push(w.length?'À retravailler :':'À retravailler : rien pour l\'instant.');
     w.forEach(function(k){lines.push('- '+label(k)+' ('+gaps[k][0]+' réussi(s), '+gaps[k][1]+' erreur(s))');});
     if(good.length){lines.push('');lines.push('Bien maîtrisé :');good.forEach(function(k){lines.push('- '+label(k)+' ('+gaps[k][0]+' réussi(s), '+gaps[k][1]+' erreur(s))');});}
+    lines.push(''); lines.push('Rappel du jour : série de '+streak.n+' jour(s)'+(rappelDone()?', fait aujourd\'hui.':', pas encore fait aujourd\'hui.'));
+    var bk=Object.keys(best); if(bk.length){lines.push('Cartes accomplies : '+bk.length+' (records : '+bk.map(function(k){return k.replace('go-','')+' '+Math.round(best[k]*100)+' %';}).join(', ')+')');}
+    if(w.length){lines.push(''); lines.push('À lui faire expliquer sans écran :'); w.slice(0,3).forEach(function(k){lines.push('- Comment on fait pour : '+label(k).toLowerCase()+' ? Avec un exemple.');});}
     var txt=lines.join('\n');
     var box=document.getElementById('bilanBox');
     box.innerHTML='<textarea class="bil" readonly rows="10"></textarea><div class="actions"><button class="btn" type="button" id="cp">Copier le bilan</button></div><p class="note" id="cpm"></p>';
@@ -1102,7 +1228,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     clearInterval(gameT);
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
-    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'
+    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'+rappelHTML()+missionHTML()
       +(prof==='eliott'
         ?'<div class="lessons"><button class="lesson" type="button" id="go-verbe"><b>Le verbe</b><span>radical et terminaison</span></button>'
          +'<button class="lesson l2" type="button" id="go-det"><b>Le déterminant</b><span>le, la, un, une, les, des…</span></button>'
@@ -1120,7 +1246,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       +'<p class="note">Les nouvelles leçons arriveront ici.</p>'
       +'<div class="actions"><button class="btn" type="button" id="bilan">Bilan pour papa</button></div><div id="bilanBox"></div></div>';
     document.getElementById('bilan').addEventListener('click',showBilan);
-    function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',f);}
+    function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){curBtn=id;f();});}
+    app.querySelectorAll('.lessons .lesson[id]').forEach(function(b){b.insertAdjacentHTML('beforeend',badgeHTML(b.id));});
+    on('go-rappel',startRappel);
+    on('misOk',function(){misDone[today()]=1;save(K('rev_mis'),misDone);addStars(4);curLesson='Mission maison';logEv({type:'score',score:'faite',detail:'Mission maison : '+missionToday()});home();});
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
     on('gift',function(){save(K('rev_gift'),1);capsuleGame(.75);});
     on('go-eclair',startEclair);on('go-geo',startGeo);on('go-per',startPer);on('go-num',startNum);on('go-defi',startDefi);on('go-verbe',startVerbe);on('go-det',startDet);on('go-trainE',startTrainE);
@@ -1139,15 +1268,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     if(cap&&r===1)addStars(5);
     logEv({type:'score',score:total+' / '+max,detail:labels.map(function(l,i){return l+' '+sc[i]+'/'+tot[i];}).join(' ; ')});
     var msg=r===1?'Sans faute : bravo, tu maîtrises ta leçon !':r>=.75?'Très bien ! Encore un essai pour viser le sans faute.':r>=.5?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
+    var recH=saveBest(r), papaH=sc.length>1?papaHTML(sc,tot,labels):'';
     var li='';for(i=0;i<sc.length;i++)li+='<li><span>'+labels[i]+'</span><span>'+sc[i]+' / '+tot[i]+'</span></li>';
-    app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p><ul>'+li+'</ul>'
+    app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p>'+recH+'<ul>'+li+'</ul>'+papaH
       +'<p><span class="stars">★ '+totalStars+' étoiles</span> &nbsp; '+nbCaught()+' / '+ALL.length+' créatures</p>'
       +bonus+teamHTML()
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="again">Recommencer</button> <button class="btn" type="button" id="toHome">Accueil</button></div></div>';
     document.getElementById('again').addEventListener('click',again);
     document.getElementById('toHome').addEventListener('click',home);
     var cb=document.getElementById('capsule'); if(cb)cb.addEventListener('click',function(){capsuleGame(r);});
-    var e2=document.getElementById('eclair2'); if(e2)e2.addEventListener('click',startEclair);
+    var e2=document.getElementById('eclair2'); if(e2)e2.addEventListener('click',function(){curBtn='go-eclair';startEclair();});
   }
   /* mini-jeu : toucher « Lance ! » quand le curseur est dans la zone verte ; la zone s'agrandit à chaque raté */
   var gameT=null;
