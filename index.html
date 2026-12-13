@@ -220,6 +220,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var g=gaps[key]||[0,0]; g[ok?0:1]++;
     if(g[0]+g[1]>12){g[0]=Math.round(g[0]/2);g[1]=Math.round(g[1]/2);}
     gaps[key]=g; save('rev_gaps',gaps);
+    logEv({skill:label(key),ok:ok});
   }
   function weak(key){var g=gaps[key];return g?g[1]/(g[0]+g[1]+1):0;}
   function label(key){
@@ -239,6 +240,26 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var rest=shuffle(items.filter(function(i){return w.indexOf(i)<0;})).slice(0,n-w.length);
     return shuffle(w.concat(rest));
   }
+
+  /* envoi automatique des résultats vers le tableau de suivi (pour papa) ; réessaie plus tard si pas de réseau */
+  var LOG_URL='https://script.google.com/macros/s/AKfycbyMfsn-yhknPgs_AW-w_tcgowVRL4sx-_lRTSxgH1syN9XlF-zYQvoKaal01GWz-MNtng/exec';
+  var curLesson='', outbox=load('rev_out',[]), sendT=null, sending=false;
+  function logEv(o){
+    o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); o.t=new Date().toISOString(); o.lesson=curLesson;
+    outbox.push(o); save('rev_out',outbox); clearTimeout(sendT); sendT=setTimeout(flush,3000);
+  }
+  function gapsSnap(){return Object.keys(gaps).map(function(k){return {skill:label(k),ok:gaps[k][0],err:gaps[k][1]};});}
+  function flush(){
+    if(sending||!outbox.length||!LOG_URL)return;
+    var batch=outbox.slice(); sending=true;
+    try{
+      fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows:batch,gaps:gapsSnap()})})
+        .then(function(){outbox=outbox.slice(batch.length);save('rev_out',outbox);sending=false;},function(){sending=false;});
+    }catch(e){sending=false;}
+  }
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();});
+  window.addEventListener('online',flush);
+  setTimeout(flush,2000);
 
   var PH_R='<p class="phase">Révision interactive</p>', PH_A='<p class="phase app">Exercices appliqués</p>';
   var app=document.getElementById('app');
@@ -264,7 +285,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     stepsWrap.innerHTML=h;
   }
   function openLesson(name,memoHTML,nSteps){
-    title.textContent=name; setMemo(memoHTML);
+    curLesson=name; title.textContent=name; setMemo(memoHTML);
     memoBtn.hidden=false; homeBtn.hidden=false; stepsWrap.hidden=false; setSteps(nSteps,0);
   }
 
@@ -325,6 +346,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var total=0,max=0,i;
     for(i=0;i<sc.length;i++){total+=sc[i];max+=tot[i];}
     var r=total/max;
+    logEv({type:'score',score:total+' / '+max,detail:labels.map(function(l,i){return l+' '+sc[i]+'/'+tot[i];}).join(' ; ')});
     var msg=r===1?'Sans faute : bravo, tu maîtrises ta leçon !':r>=.75?'Très bien ! Encore un essai pour viser le sans faute.':r>=.5?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
     var li='';for(i=0;i<sc.length;i++)li+='<li><span>'+labels[i]+'</span><span>'+sc[i]+' / '+tot[i]+'</span></li>';
     app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p><ul>'+li+'</ul>'
