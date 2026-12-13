@@ -166,6 +166,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .sbx.no{animation:shake .35s;border-color:var(--bad)}
 .opt.wd{font-size:1.25rem;min-height:52px}
 .lesson.l5{background:#bff0c8}
+.gbar{position:relative;height:38px;border:3px solid var(--ink);border-radius:19px;background:#f4f8ff;overflow:hidden;margin:14px 0}
+.gbar i{position:absolute;top:0;bottom:0;background:#8ee3a8}
+.gbar b{position:absolute;top:-2px;bottom:-2px;width:8px;background:var(--ink);border-radius:4px;transform:translateX(-50%)}
+.cg{text-align:center}.cg .pet{width:130px;height:130px;animation:pop .45s}
 </style>
 <script>
 (function(){
@@ -776,6 +780,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     });
   }
   function home(){
+    clearInterval(gameT);
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
     app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'
@@ -787,6 +792,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
          +'<button class="lesson l2" type="button" id="go-seg"><b>Mesurer un segment</b><span>règle, cm, mm</span></button>'
          +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button>'
          +'<button class="lesson l4" type="button" id="go-train"><b>S\'entraîner : l\'imparfait</b><span>'+(impWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>')
+      +(load(K('rev_gift'),0)?'':'<div class="caught"><div><b>Capsule offerte !</b>Pour tes entraînements déjà faits.</div></div><div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="gift">Lancer la capsule</button></div>')
       +weakHTML()
       +'<h2>Mon équipe : '+nbCaught()+' / '+ALL.length+'</h2>'+teamHTML()
       +'<p class="note">Les nouvelles leçons arriveront ici.</p>'
@@ -794,6 +800,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     document.getElementById('bilan').addEventListener('click',showBilan);
     function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',f);}
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
+    on('gift',function(){save(K('rev_gift'),1);capsuleGame(.4);});
     on('go-verbe',startVerbe);on('go-det',startDet);on('go-trainE',startTrainE);
   }
   homeBtn.addEventListener('click',home);
@@ -803,8 +810,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     setSteps(sc.length,sc.length);
     var total=0,max=0,i;
     for(i=0;i<sc.length;i++){total+=sc[i];max+=tot[i];}
-    var r=total/max, bonus='';
-    if(trainRun){trainRun=false; if(r>=.5){var nx=null;LEG.forEach(function(u){if(!nx&&!caughtSet[u.k])nx=u;}); if(nx){catchPet(nx.k); bonus='<div class="caught">'+creature(nx,false)+'<div><b>Légende débloquée : '+nx.pet+' !</b>Bravo pour ton entraînement</div></div>';}else bonus='<p class="note">Tu as toutes les légendes. Bravo !</p>';}else bonus='<p class="note">Réussis au moins la moitié des points pour débloquer une légende.</p>';}
+    var r=total/max, bonus='', cap=trainRun; trainRun=false;
+    if(cap)bonus='<div class="caught"><div><b>Capsule de légende gagnée !</b>Chaque entraînement terminé donne une capsule. Plus tu réussis, plus c\'est facile à capturer.</div></div><div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="capsule">Lancer la capsule</button></div>';
     logEv({type:'score',score:total+' / '+max,detail:labels.map(function(l,i){return l+' '+sc[i]+'/'+tot[i];}).join(' ; ')});
     var msg=r===1?'Sans faute : bravo, tu maîtrises ta leçon !':r>=.75?'Très bien ! Encore un essai pour viser le sans faute.':r>=.5?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
     var li='';for(i=0;i<sc.length;i++)li+='<li><span>'+labels[i]+'</span><span>'+sc[i]+' / '+tot[i]+'</span></li>';
@@ -814,6 +821,34 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="again">Recommencer</button> <button class="btn" type="button" id="toHome">Accueil</button></div></div>';
     document.getElementById('again').addEventListener('click',again);
     document.getElementById('toHome').addEventListener('click',home);
+    var cb=document.getElementById('capsule'); if(cb)cb.addEventListener('click',function(){capsuleGame(r);});
+  }
+  /* mini-jeu : toucher « Lance ! » quand le curseur est dans la zone verte ; la zone s'agrandit à chaque raté */
+  var gameT=null;
+  function capsuleGame(r){
+    clearInterval(gameT);
+    var nx=null; LEG.forEach(function(u){if(!nx&&!caughtSet[u.k])nx=u;});
+    if(!nx){addStars(5); app.innerHTML='<div class="card final"><h2>Toutes les légendes !</h2><p>Tu les as toutes. Bonus : +5 étoiles.</p>'+teamHTML()+'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="toHome">Accueil</button></div></div>'; document.getElementById('toHome').addEventListener('click',home); return;}
+    var tries=0, base=24+Math.round(r*40), pos=0, dir=1, zl=0, over=false;
+    app.innerHTML='<div class="card"><h2>Capture la légende !</h2><p class="hint">Touche <b>Lance !</b> quand le trait noir est dans la zone verte. Plus tu as réussi d\'exercices, plus la zone est grande. Si tu rates, elle grandit.</p>'
+      +'<div class="cg" id="cg">'+creature(nx,true)+'</div><div class="gbar"><i id="gz"></i><b id="gc"></b></div>'
+      +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="lance">Lance !</button></div><p class="fb" id="gfb" aria-live="polite"></p></div>';
+    var gz=document.getElementById('gz'), gc=document.getElementById('gc'), fb=document.getElementById('gfb'), z=0;
+    function layout(){z=Math.min(92,base+tries*10); zl=Math.round(Math.random()*(100-z)); gz.style.left=zl+'%'; gz.style.width=z+'%'; gz.dataset.l=zl; gz.dataset.w=z;}
+    layout();
+    gameT=setInterval(function(){pos+=dir*2.4; if(pos>=100){pos=100;dir=-1;} if(pos<=0){pos=0;dir=1;} gc.style.left=pos+'%'; gc.dataset.p=pos;},16);
+    document.getElementById('lance').addEventListener('click',function(){
+      if(over)return;
+      if(pos>=zl&&pos<=zl+z){
+        over=true; clearInterval(gameT); catchPet(nx.k); addStars(3);
+        document.getElementById('cg').innerHTML=creature(nx,false);
+        fb.className='fb good'; fb.textContent='Attrapé ! '+nx.pet+' rejoint ta collection. +3 étoiles';
+        var a=document.createElement('div'); a.className='actions'; a.style.justifyContent='center'; a.innerHTML='<button class="btn primary" type="button" id="toColl">Voir ma collection</button>';
+        app.firstChild.appendChild(a); document.getElementById('toColl').addEventListener('click',home);
+      }else{
+        tries++; fb.className='fb bad'; fb.textContent='Raté ! La zone verte s\'agrandit, réessaie.'; layout();
+      }
+    });
   }
   function numVal(inp){var s=inp.value.replace(/\s/g,'').replace(',','.');return s===''?NaN:Number(s);}
   function nextBtn(label,fn,host){
