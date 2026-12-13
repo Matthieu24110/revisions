@@ -221,8 +221,17 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   })();
   function K(n){return prof&&PROFILES[prof].suf?n+PROFILES[prof].suf:n;}
   function kidName(){return PROFILES[prof||'eleonore'].name;}
-  var ALLC=UNITS.concat(MES,IMP,VC,DC);
-  var ALL=prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP);
+  /* Légendes : débloquées une par une en réussissant les entraînements (au moins la moitié des points) */
+  var LEG=[
+    {k:'g1',pet:'Aurion',tag:'Légende',color:'#ffd23f',scale:1,feat:'spikes'},
+    {k:'g2',pet:'Zéphyra',tag:'Légende',color:'#5ad1ff',scale:1,feat:'bow'},
+    {k:'g3',pet:'Solaris',tag:'Légende',color:'#ff9f45',scale:1,feat:'horns'},
+    {k:'g4',pet:'Orbix',tag:'Légende',color:'#b07bff',scale:1,feat:'antenna'},
+    {k:'g5',pet:'Fulgor',tag:'Légende',color:'#ff5d73',scale:1,feat:'leaf'}
+  ];
+  var ALLC=UNITS.concat(MES,IMP,VC,DC,LEG);
+  var ALL=(prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP)).concat(LEG);
+  var trainRun=false;
   function byK(k){for(var i=0;i<ALLC.length;i++)if(ALLC[i].k===k)return ALLC[i];}
   function st(w){return ' stroke="'+INK+'" stroke-width="'+(w||3.5)+'" stroke-linejoin="round" stroke-linecap="round"';}
   function creature(u,locked){
@@ -712,7 +721,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       items:items,done:function(g){trE[0]=g; nextBtn('Suite',startTrainE1,app.firstChild);}});
   }
   function startTrainE(){
-    var warm=eWeak().length>0; tO=warm?1:0; tN=warm?3:2; trE=warm?[0,0,0]:[0,0]; curLesson='Entraînement (Eliott)';
+    var warm=eWeak().length>0; tO=warm?1:0; tN=warm?3:2; trE=warm?[0,0,0]:[0,0]; trainRun=true; curLesson='Entraînement (Eliott)';
     openLesson('S\'entraîner : verbe et déterminant','<p>Ces exercices sont choisis selon tes points faibles. Courage !</p>',tN);
     if(warm)trainEWarm();else startTrainE1();
   }
@@ -794,13 +803,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     setSteps(sc.length,sc.length);
     var total=0,max=0,i;
     for(i=0;i<sc.length;i++){total+=sc[i];max+=tot[i];}
-    var r=total/max;
+    var r=total/max, bonus='';
+    if(trainRun){trainRun=false; if(r>=.5){var nx=null;LEG.forEach(function(u){if(!nx&&!caughtSet[u.k])nx=u;}); if(nx){catchPet(nx.k); bonus='<div class="caught">'+creature(nx,false)+'<div><b>Légende débloquée : '+nx.pet+' !</b>Bravo pour ton entraînement</div></div>';}else bonus='<p class="note">Tu as toutes les légendes. Bravo !</p>';}else bonus='<p class="note">Réussis au moins la moitié des points pour débloquer une légende.</p>';}
     logEv({type:'score',score:total+' / '+max,detail:labels.map(function(l,i){return l+' '+sc[i]+'/'+tot[i];}).join(' ; ')});
     var msg=r===1?'Sans faute : bravo, tu maîtrises ta leçon !':r>=.75?'Très bien ! Encore un essai pour viser le sans faute.':r>=.5?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
     var li='';for(i=0;i<sc.length;i++)li+='<li><span>'+labels[i]+'</span><span>'+sc[i]+' / '+tot[i]+'</span></li>';
     app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p><ul>'+li+'</ul>'
       +'<p><span class="stars">★ '+totalStars+' étoiles</span> &nbsp; '+nbCaught()+' / '+ALL.length+' créatures</p>'
-      +teamHTML()
+      +bonus+teamHTML()
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="again">Recommencer</button> <button class="btn" type="button" id="toHome">Accueil</button></div></div>';
     document.getElementById('again').addEventListener('click',again);
     document.getElementById('toHome').addEventListener('click',home);
@@ -1592,7 +1602,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       items:items,done:function(g){trScores[0]=g; nextBtn('Suite : conjuguer',trainPart1,app.firstChild);}});
   }
   function startTrain(){
-    var warm=impWeak().length>0; trO=warm?1:0; trN=warm?3:2; trScores=warm?[0,0,0]:[0,0];
+    var warm=impWeak().length>0; trO=warm?1:0; trN=warm?3:2; trScores=warm?[0,0,0]:[0,0]; trainRun=true;
     openLesson('Entraînement : l\'imparfait',impMemo(),trN);
     if(warm)trainWarm();else trainPart1();
   }
