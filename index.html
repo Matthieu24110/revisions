@@ -146,6 +146,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .opt.cr,.opt.ce,.opt.ci{font-family:var(--display);font-size:1.4rem}
 .opt.cr.sel,.opt.ce.sel{background:var(--sel)}
 .q input.tx{width:13rem;text-align:left}
+.fig{display:block;margin:6px 0 10px}.opt.used{opacity:.35}.q .res{font-weight:800;flex-basis:100%}.dq .row{display:flex;flex-wrap:wrap;gap:10px}
 .dq{padding:10px 0;border-bottom:3px dashed var(--line)}
 .dq:last-of-type{border-bottom:0}
 .dq .txt{font-weight:800;font-size:1.3rem;margin:0 0 8px}
@@ -233,8 +234,29 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     {k:'g4',pet:'Orbix',tag:'Légende',color:'#b07bff',scale:1,feat:'antenna'},
     {k:'g5',pet:'Fulgor',tag:'Légende',color:'#ff5d73',scale:1,feat:'leaf'}
   ];
-  var ALLC=UNITS.concat(MES,IMP,VC,DC,LEG);
-  var ALL=(prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP)).concat(LEG);
+  var GC=[
+    {k:'vg1',name:'Pointo',pet:'Pointo',tag:'Géomon',color:'#ff8a5b',scale:.9,feat:'antenna'},
+    {k:'vg2',name:'Segmo',pet:'Segmo',tag:'Géomon',color:'#3fcf8e',scale:.9,feat:'ears'},
+    {k:'vg3',name:'Droïto',pet:'Droïto',tag:'Géomon',color:'#4fa3ff',scale:.9,feat:'horns'},
+    {k:'vg4',name:'Paralex',pet:'Paralex',tag:'Géomon',color:'#ffd23f',scale:.9,feat:'tail'},
+    {k:'vg5',name:'Perpo',pet:'Perpo',tag:'Géomon',color:'#c77dff',scale:.9,feat:'spikes'}
+  ];
+  var PC=[
+    {k:'vp1',name:'Tourix',pet:'Tourix',tag:'Périmon',color:'#ff6fa5',scale:.9,feat:'bow'},
+    {k:'vp2',name:'Cotix',pet:'Cotix',tag:'Périmon',color:'#27c6c0',scale:.9,feat:'leaf'},
+    {k:'vp3',name:'Unitix',pet:'Unitix',tag:'Périmon',color:'#ffa23a',scale:.9,feat:'horns'},
+    {k:'vp4',name:'Sommo',pet:'Sommo',tag:'Périmon',color:'#8a7bff',scale:.9,feat:'ears'},
+    {k:'vp5',name:'Manko',pet:'Manko',tag:'Périmon',color:'#7ee39a',scale:.9,feat:'antenna'}
+  ];
+  var NC=[
+    {k:'vn1',name:'Grandor',pet:'Grandor',tag:'Numéron',color:'#ff7a7a',scale:.9,feat:'spikes'},
+    {k:'vn2',name:'Petitix',pet:'Petitix',tag:'Numéron',color:'#5ad1ff',scale:.9,feat:'bow'},
+    {k:'vn3',name:'Croiso',pet:'Croiso',tag:'Numéron',color:'#a0e060',scale:.9,feat:'leaf'},
+    {k:'vn4',name:'Décroiso',pet:'Décroiso',tag:'Numéron',color:'#ffb347',scale:.9,feat:'tail'},
+    {k:'vn5',name:'Rangix',pet:'Rangix',tag:'Numéron',color:'#b07bff',scale:.9,feat:'horns'}
+  ];
+  var ALLC=UNITS.concat(MES,IMP,VC,DC,LEG,GC,PC,NC);
+  var ALL=(prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP,GC,PC,NC)).concat(LEG);
   var trainRun=false;
   function byK(k){for(var i=0;i<ALLC.length;i++)if(ALLC[i].k===k)return ALLC[i];}
   function st(w){return ' stroke="'+INK+'" stroke-width="'+(w||3.5)+'" stroke-linejoin="round" stroke-linecap="round"';}
@@ -283,7 +305,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     if((m=key.match(/^(\w+)>(\w+)$/)))return 'Convertir des '+m[1]+' en '+m[2];
     if((m=key.match(/^calc:(\w+)\+(\w+)$/)))return 'Additionner des '+m[1]+' et des '+m[2];
     if((m=key.match(/^nom:(\w+)$/))){var u=byK(m[1]);return 'Retenir : '+(u?u.name+' = '+u.k:m[1]);}
-    var L={'verb:cut':'Couper le verbe entre radical et terminaison','verb:term':'Comprendre que la terminaison change','verb:rad':'Reconnaître le radical (même sens)','verb:inf':'Trouver le radical à partir de l\'infinitif','verb:fin:présent':'Terminaison au présent','verb:fin:imparfait':'Terminaison à l\'imparfait','verb:fin:futur':'Terminaison au futur','det:rep':'Repérer les déterminants dans une phrase','det:fem':'Déterminants féminins singuliers','det:masc':'Déterminants masculins singuliers','det:plur':'Déterminants pluriels','det:nombre':'Savoir si le nom est singulier ou pluriel grâce au déterminant','det:genre':'Savoir si le nom est féminin ou masculin grâce au déterminant','det:test':'Test du remplacement (le, la, un, une, les, des)','tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
+    var L={'geo:ligne':'Reconnaître ligne brisée, courbe, droite, segment','geo:rel':'Parallèles, sécantes, perpendiculaires','geo:pt':'Points, extrémités, milieu, centre, notation [AB]','geo:vf':'Vrai ou faux en géométrie','geo:mot':'Écrire le vocabulaire de géométrie','per:def':'Comprendre le périmètre','per:conv':'Convertir mm, cm, m, km','per:op':'Choisir l\'addition du périmètre','per:calc':'Calculer un périmètre','per:unit':'Écrire l\'unité de la réponse','per:manq':'Trouver un côté manquant','num:comp':'Comparer deux grands nombres','num:sens':'Sens de croissant et décroissant','num:max':'Trouver le plus grand ou le plus petit','num:cr':'Ranger en ordre croissant','num:dec':'Ranger en ordre décroissant','verb:cut':'Couper le verbe entre radical et terminaison','verb:term':'Comprendre que la terminaison change','verb:rad':'Reconnaître le radical (même sens)','verb:inf':'Trouver le radical à partir de l\'infinitif','verb:fin:présent':'Terminaison au présent','verb:fin:imparfait':'Terminaison à l\'imparfait','verb:fin:futur':'Terminaison au futur','det:rep':'Repérer les déterminants dans une phrase','det:fem':'Déterminants féminins singuliers','det:masc':'Déterminants masculins singuliers','det:plur':'Déterminants pluriels','det:nombre':'Savoir si le nom est singulier ou pluriel grâce au déterminant','det:genre':'Savoir si le nom est féminin ou masculin grâce au déterminant','det:test':'Test du remplacement (le, la, un, une, les, des)','tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
     return L[key]||key;
   }
   function weakList(){
@@ -746,6 +768,278 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     document.getElementById('p-eli').addEventListener('click',function(){location.href=location.pathname+'?p=eliott';});
   }
 
+  /* =========================== VACANCES D'ÉLÉONORE =========================== */
+  /* à partir de ses évaluations de période 1 : vocabulaire de géométrie (4/26), périmètre (5/20), ranger les nombres */
+  function nf(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+  function fig(inner){return '<span class="fig"><svg viewBox="0 0 200 90" width="200" height="90" aria-hidden="true" style="max-width:100%;height:auto;display:block;background:#f4f8ff;border:3px solid '+INK+';border-radius:12px">'+inner+'</svg></span>';}
+  function ln(a,b,c,d,w){return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+INK+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>';}
+  function tx(x,y,t){return '<text x="'+x+'" y="'+y+'" font-size="16" font-weight="800" fill="'+INK+'" font-family="Nunito,sans-serif">'+t+'</text>';}
+  function px(x,y){return ln(x-5,y-5,x+5,y+5,2.5)+ln(x-5,y+5,x+5,y-5,2.5);}
+  function rot(inner){return '<g transform="rotate('+rnd(-22,22)+' 100 45)">'+inner+'</g>';}
+  var F_POLY=[fig('<polyline points="20,62 60,22 100,56 140,26 182,52" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"/>'),fig('<polyline points="18,26 66,70 108,30 150,68 184,34" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"/>')];
+  var F_CURVE=[fig('<path d="M15 62 C 50 0, 80 100, 110 50 S 170 20, 188 55" fill="none" stroke="'+INK+'" stroke-width="3.5"/>'),fig('<path d="M15 30 C 60 90, 90 -10, 130 50 S 175 70, 188 25" fill="none" stroke="'+INK+'" stroke-width="3.5"/>')];
+  function arrows(a,b,c,d){return ln(a,b,c,d,3)+'<polygon points="'+a+','+b+' '+(a+12)+','+(b-3)+' '+(a+12)+','+(b+7)+'" fill="'+INK+'"/><polygon points="'+c+','+d+' '+(c-12)+','+(d-7)+' '+(c-12)+','+(d+3)+'" fill="'+INK+'"/>';}
+  var F_DROITE=[fig(arrows(12,64,188,26)+tx(96,30,'(d)')),fig(arrows(12,24,188,66)+tx(96,68,'(e)'))];
+  var F_SEG=fig(ln(25,45,175,45)+ln(25,35,25,55)+ln(175,35,175,55)+tx(14,32,'A')+tx(170,32,'B'));
+  var F_PAR=function(){return fig(rot(ln(20,30,180,30)+ln(20,62,180,62)));};
+  var F_SEC=function(){return fig(rot(ln(25,15,175,75)+ln(25,75,175,15)));};
+  var F_PERP=function(){return fig(rot(ln(25,45,175,45)+ln(100,8,100,82)+'<path d="M100 33 L112 33 L112 45" fill="none" stroke="'+INK+'" stroke-width="2.5"/>'));};
+
+  function geoLigneItems(){
+    var O=['une ligne brisée','une ligne courbe','une droite','un segment'], it=[];
+    F_POLY.forEach(function(f){it.push({q:'Quelle est cette ligne ?<br>'+f,opts:O,ok:'une ligne brisée',key:'geo:ligne',ex:'Elle est faite de plusieurs segments : c\'est une ligne brisée.'});});
+    F_CURVE.forEach(function(f){it.push({q:'Quelle est cette ligne ?<br>'+f,opts:O,ok:'une ligne courbe',key:'geo:ligne',ex:'Elle n\'a aucun morceau droit : c\'est une ligne courbe.'});});
+    F_DROITE.forEach(function(f){it.push({q:'Quelle est cette ligne ?<br>'+f,opts:O,ok:'une droite',key:'geo:ligne',ex:'Elle continue sans fin des deux côtés (les flèches) : c\'est une droite.'});});
+    it.push({q:'Quelle est cette ligne ?<br>'+F_SEG,opts:O,ok:'un segment',key:'geo:ligne',ex:'Elle a deux extrémités (les petits traits) : c\'est un segment.'});
+    return it;
+  }
+  function geoRelItems(){
+    var O=['parallèles','sécantes','perpendiculaires'];
+    return [
+      {q:'Ces deux droites sont…<br>'+F_PAR(),opts:O,ok:'parallèles',key:'geo:rel',ex:'Elles ne se croisent jamais : parallèles.'},
+      {q:'Ces deux droites sont…<br>'+F_PAR(),opts:O,ok:'parallèles',key:'geo:rel',ex:'Elles gardent toujours le même écartement : parallèles.'},
+      {q:'Ces deux droites sont…<br>'+F_SEC(),opts:O,ok:'sécantes',key:'geo:rel',ex:'Elles se croisent, mais sans angle droit : sécantes.'},
+      {q:'Ces deux droites sont…<br>'+F_SEC(),opts:O,ok:'sécantes',key:'geo:rel',ex:'Elles se croisent sans angle droit : sécantes.'},
+      {q:'Ces deux droites sont…<br>'+F_PERP(),opts:O,ok:'perpendiculaires',key:'geo:rel',ex:'Elles se croisent en formant un angle droit (le petit carré) : perpendiculaires.'},
+      {q:'Ces deux droites sont…<br>'+F_PERP(),opts:O,ok:'perpendiculaires',key:'geo:rel',ex:'Il y a un angle droit : perpendiculaires.'}
+    ];
+  }
+  function geoPtItems(){
+    var seg=fig(ln(30,45,170,45)+ln(30,35,30,55)+ln(170,35,170,55)+tx(12,34,'G')+tx(172,34,'H'));
+    var pt=fig(px(100,45)+tx(110,36,'A'));
+    var al=fig('<line x1="15" y1="62" x2="188" y2="26" stroke="'+INK+'" stroke-width="1.5" stroke-dasharray="4 4"/>'+px(35,58)+px(100,44)+px(170,30)+tx(30,48,'I')+tx(98,34,'J')+tx(166,20,'K'));
+    var ci=fig('<circle cx="100" cy="45" r="38" fill="none" stroke="'+INK+'" stroke-width="3"/>'+px(100,45)+tx(108,40,'N'));
+    var lm=fig(ln(25,45,175,45)+ln(25,35,25,55)+ln(175,35,175,55)+tx(12,34,'L')+tx(172,34,'M'));
+    var mid=fig(ln(25,45,175,45)+ln(25,35,25,55)+ln(175,35,175,55)+ln(100,38,100,52)+tx(12,34,'A')+tx(172,34,'B')+tx(96,32,'I'));
+    return [
+      {q:'G et H sont les… du segment.<br>'+seg,opts:['extrémités','milieux','centres','côtés'],ok:'extrémités',key:'geo:pt',ex:'Les deux bouts d\'un segment sont ses extrémités.'},
+      {q:'A est…<br>'+pt,opts:['un point','une droite','un segment','un centre'],ok:'un point',key:'geo:pt',ex:'Une croix marque un point.'},
+      {q:'I, J et K sont…<br>'+al,opts:['alignés','parallèles','perpendiculaires','sécants'],ok:'alignés',key:'geo:pt',ex:'Ils sont sur la même droite : alignés.'},
+      {q:'N est le… du cercle.<br>'+ci,opts:['centre','milieu','rayon','extrémité'],ok:'centre',key:'geo:pt',ex:'Le point au centre d\'un cercle s\'appelle le centre.'},
+      {q:'Comment note-t-on ce segment ?<br>'+lm,opts:['[LM]','(LM)','{LM}','LM+'],ok:'[LM]',key:'geo:pt',ex:'Un segment se note entre crochets : [LM]. Les parenthèses sont pour une droite.'},
+      {q:'I est à égale distance de A et de B. I est le… de [AB].<br>'+mid,opts:['milieu','centre','extrémité','côté'],ok:'milieu',key:'geo:pt',ex:'Le point à égale distance des deux extrémités est le milieu.'}
+    ];
+  }
+  var GEO_VF=[
+    {s:'On mesure une droite avec la règle.',a:'Faux',ex:'Une droite est infinie : on ne peut pas la mesurer. On mesure un segment.'},
+    {s:'Si trois points sont alignés, alors ils sont sur la même droite.',a:'Vrai',ex:'C\'est la définition de « alignés ».'},
+    {s:'Le milieu d\'un segment est à égale distance des deux extrémités.',a:'Vrai',ex:'Il est pile au milieu.'},
+    {s:'On note un segment entre parenthèses.',a:'Faux',ex:'Un segment se note entre crochets : [AB].'},
+    {s:'Deux droites perpendiculaires forment un angle droit.',a:'Vrai',ex:'Perpendiculaires = angle droit.'},
+    {s:'Deux droites parallèles se croisent.',a:'Faux',ex:'Des droites parallèles ne se croisent jamais.'},
+    {s:'Un segment a deux extrémités.',a:'Vrai',ex:'Il commence et s\'arrête.'},
+    {s:'Une droite a deux extrémités.',a:'Faux',ex:'Une droite continue sans fin.'}
+  ];
+  function geoVfItems(){return GEO_VF.map(function(x){return {q:x.s,opts:['Vrai','Faux'],ok:x.a,key:'geo:vf',ex:x.ex,keep:true};});}
+  var GEO_MOTS=[
+    {s:'Deux droites qui se croisent sont ______.',a:'sécantes'},
+    {s:'Deux droites qui ne se croisent jamais sont ______.',a:'parallèles'},
+    {s:'Le point à égale distance des deux extrémités d\'un segment est son ______.',a:'milieu'},
+    {s:'Les deux bouts d\'un segment sont ses ______.',a:'extrémités'},
+    {s:'Trois points sur une même droite sont ______.',a:'alignés'},
+    {s:'Deux droites qui forment un angle droit sont ______.',a:'perpendiculaires'},
+    {s:'Le point au milieu d\'un cercle est son ______.',a:'centre'}
+  ];
+  function geoMotsItems(){return GEO_MOTS.map(function(x){return {q:x.s.replace('______','<b>…………</b>'),ans:x.a,key:'geo:mot',chk:function(v){var ok=norm(v.trim())===norm(x.a);return {ok:ok};}};});}
+
+  function perDefItems(){return [
+    {q:'Le périmètre d\'une figure, c\'est…',opts:['la longueur de son tour','la place à l\'intérieur','son plus grand côté','le nombre de ses côtés'],ok:'la longueur de son tour',key:'per:def',ex:'On fait le tour : on additionne tous les côtés.'},
+    {q:'Pour calculer le périmètre, on…',opts:['additionne tous les côtés','multiplie deux côtés','garde le plus grand côté','compte les côtés'],ok:'additionne tous les côtés',key:'per:def',ex:'Périmètre = somme de tous les côtés.'},
+    {q:'Avant d\'additionner, les côtés doivent être…',opts:['dans la même unité','tous différents','écrits en lettres','arrondis'],ok:'dans la même unité',key:'per:def',ex:'On ne peut pas additionner des cm et des mm sans convertir.'},
+    {q:'À la fin, dans la réponse, il faut écrire…',opts:['l\'opération et l\'unité','seulement le nombre','seulement l\'unité','rien'],ok:'l\'opération et l\'unité',key:'per:def',ex:'Écris toujours l\'opération et l\'unité (cm, m, km…).'}
+  ];}
+  function perConvItems(){return [
+    {q:'3 cm 4 mm = … mm',opts:['34 mm','304 mm','7 mm','3,4 mm'],ok:'34 mm',key:'per:conv',ex:'3 cm = 30 mm, donc 30 + 4 = 34 mm.'},
+    {q:'5 cm = … mm',opts:['50 mm','5 mm','500 mm','0,5 mm'],ok:'50 mm',key:'per:conv',ex:'1 cm = 10 mm.'},
+    {q:'2 m = … cm',opts:['200 cm','20 cm','2 000 cm','2 cm'],ok:'200 cm',key:'per:conv',ex:'1 m = 100 cm.'},
+    {q:'1 km = … m',opts:['1 000 m','100 m','10 m','10 000 m'],ok:'1 000 m',key:'per:conv',ex:'1 km = 1 000 m.'},
+    {q:'120 mm = … cm',opts:['12 cm','1,2 cm','120 cm','1 200 cm'],ok:'12 cm',key:'per:conv',ex:'10 mm = 1 cm, donc 120 mm = 12 cm.'},
+    {q:'4 m 5 cm = … cm',opts:['405 cm','45 cm','4 005 cm','9 cm'],ok:'405 cm',key:'per:conv',ex:'4 m = 400 cm, donc 400 + 5 = 405 cm.'},
+    {q:'2 cm 7 mm + 3 mm = …',opts:['3 cm','2 cm 10 mm … non, 3 cm','5 cm','12 cm'],ok:'3 cm',key:'per:conv',ex:'7 mm + 3 mm = 10 mm = 1 cm, donc 2 cm + 1 cm = 3 cm.'}
+  ];}
+  function perOpItems(){return [
+    {q:'Un rectangle mesure 8 cm de long et 5 cm de large. Quelle opération donne son périmètre ?',opts:['8 + 5 + 8 + 5','8 × 5','8 + 5','8 + 8'],ok:'8 + 5 + 8 + 5',key:'per:op',ex:'Un rectangle a 4 côtés : 8, 5, 8 et 5.'},
+    {q:'Un carré a un côté de 6 m. Quelle opération donne son périmètre ?',opts:['6 + 6 + 6 + 6','6 × 6','6 + 6','6 + 4'],ok:'6 + 6 + 6 + 6',key:'per:op',ex:'Un carré a 4 côtés égaux.'},
+    {q:'Un triangle a des côtés de 7 cm, 9 cm et 5 cm. Quelle opération ?',opts:['7 + 9 + 5','7 × 9 × 5','7 + 9','9 + 5 + 5'],ok:'7 + 9 + 5',key:'per:op',ex:'On additionne les trois côtés.'},
+    {q:'Un polygone a 5 côtés : 4 m, 6 m, 3 m, 5 m et 2 m. Quelle opération ?',opts:['4 + 6 + 3 + 5 + 2','4 + 6 + 3 + 5','4 × 5','6 + 3 + 5 + 2'],ok:'4 + 6 + 3 + 5 + 2',key:'per:op',ex:'Il faut additionner les 5 côtés, sans en oublier.'}
+  ];}
+  var UN=['cm','m','km'];
+  function unitOK(v,u){return (String(v).toLowerCase().match(/[a-z]+/g)||[]).indexOf(u)>=0;}
+  function numIn(v){var m=String(v).match(/\d+([.,]\d+)?/);return m?Number(m[0].replace(',','.')):NaN;}
+  function perCalcItems(n){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var u=UN[rnd(0,2)], k=rnd(3,5), L=[], s=0, j;
+      for(j=0;j<k;j++){var v=rnd(3,25);L.push(v);s+=v;}
+      out.push((function(u,L,s){return {q:'Une figure a '+L.length+' côtés : '+L.map(function(v){return v+' '+u;}).join(', ')+'. Quel est son périmètre ? (écris le résultat avec l\'unité)',ans:s+' '+u,key:'per:calc',
+        chk:function(v){var a=numIn(v)===s, b=unitOK(v,u);return {ok:a&&b,subs:[['per:calc',a],['per:unit',b]],msg:a&&!b?'Il manque l\'unité : '+u+'.':(!a?L.join(' + ')+' = '+s+'.':'')};}};})(u,L,s));
+    }
+    return out;
+  }
+  function perManqItems(n){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var u=UN[rnd(0,2)], k=rnd(3,4), L=[], s=0, j;
+      for(j=0;j<k;j++){var v=rnd(5,30);L.push(v);s+=v;}
+      var m=rnd(5,20), P=s+m;
+      out.push((function(u,L,s,m,P){return {q:'Le périmètre est '+P+' '+u+'. Les côtés connus mesurent '+L.map(function(v){return v+' '+u;}).join(', ')+'. Quel est le côté manquant ?',ans:m+' '+u,key:'per:manq',
+        chk:function(v){var a=numIn(v)===m, b=unitOK(v,u);return {ok:a&&b,subs:[['per:manq',a],['per:unit',b]],msg:a&&!b?'Il manque l\'unité : '+u+'.':(!a?'On additionne les côtés connus : '+s+'. Puis '+P+' − '+s+' = '+m+'.':'')};}};})(u,L,s,m,P));
+    }
+    return out;
+  }
+  /* nombres */
+  function mkNums(n){
+    var d=rnd(5,8), lo=Math.pow(10,d-1), base=rnd(lo,lo*9), out=[base], t=0;
+    while(out.length<n&&t++<200){
+      var x=base+(Math.random()<.5?-1:1)*rnd(1,9)*Math.pow(10,rnd(0,d-2));
+      if(x>=lo&&out.indexOf(x)<0)out.push(x);
+    }
+    return out;
+  }
+  function numCompItems(n){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var p=mkNums(2), a=p[0], b=p[1];
+      if(Math.random()<.35){b=rnd(Math.pow(10,String(a).length-2),Math.pow(10,String(a).length-1)-1);}
+      var diff=String(a).length!==String(b).length;
+      out.push({q:'<b>'+nf(a)+'</b> … <b>'+nf(b)+'</b>',opts:['<','>'],ok:a<b?'<':'>',key:'num:comp',keep:true,ex:diff?'Celui qui a le plus de chiffres est le plus grand.':'On compare de gauche à droite : le premier chiffre différent décide.'});
+    }
+    return out;
+  }
+  function numSensItems(){return [
+    {q:'Ranger dans l\'ordre croissant, c\'est ranger…',opts:['du plus petit au plus grand','du plus grand au plus petit','au hasard','par ordre alphabétique'],ok:'du plus petit au plus grand',key:'num:sens',ex:'Croissant : ça grandit.'},
+    {q:'Ranger dans l\'ordre décroissant, c\'est ranger…',opts:['du plus grand au plus petit','du plus petit au plus grand','au hasard','par ordre alphabétique'],ok:'du plus grand au plus petit',key:'num:sens',ex:'Décroissant : ça diminue.'},
+    {q:'Dans l\'ordre croissant, le premier nombre est…',opts:['le plus petit','le plus grand','le plus long','au hasard'],ok:'le plus petit',key:'num:sens',ex:'On commence par le plus petit.'},
+    {q:'Dans l\'ordre décroissant, le dernier nombre est…',opts:['le plus petit','le plus grand','le plus long','au hasard'],ok:'le plus petit',key:'num:sens',ex:'On finit par le plus petit.'}
+  ];}
+  function numMaxItems(n){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var S=mkNums(4), big=Math.random()<.5, ok=S.reduce(function(a,b){return big?Math.max(a,b):Math.min(a,b);});
+      out.push({q:'Quel est le plus '+(big?'grand':'petit')+' nombre ?',opts:S.map(nf),ok:nf(ok),key:'num:max',keep:true,ex:'Compare-les de gauche à droite, chiffre après chiffre.'});
+    }
+    return out;
+  }
+  function numSets(n,dir){var o=[];for(var i=0;i<n;i++)o.push({nums:mkNums(5),dir:dir});return o;}
+
+  /* écrans communs : réponses écrites et rangement par touches */
+  function typScreen(c){
+    setSteps(c.n,c.i);
+    var items=c.items, done=false;
+    var html='<div class="card">'+c.phase+'<h2>'+c.title+'</h2><p class="hint">'+c.hint+'</p>';
+    items.forEach(function(it,i){html+='<div class="q" id="t'+i+'"><span class="txt">'+(i+1)+'. '+it.q+'</span><input class="tx" id="ti'+i+'" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Réponse '+(i+1)+'"><span class="res" aria-live="polite"></span></div>';});
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div></div>';
+    app.innerHTML=html;
+    function doCheck(){
+      if(done)return; done=true; var good=0;
+      items.forEach(function(it,i){
+        var box=document.getElementById('t'+i), inp=document.getElementById('ti'+i), res=box.querySelector('.res'), r=it.chk(inp.value);
+        if(r.subs)r.subs.forEach(function(s){rec(s[0],s[1]);});else rec(it.key,r.ok);
+        if(r.ok)good++;
+        inp.readOnly=true; box.className='q '+(r.ok?'ok':'no');
+        res.textContent=(r.ok?'Bravo ! ':'Réponse : '+it.ans+'. ')+(r.msg||'');
+      });
+      addStars(good); document.getElementById('chk').hidden=true; c.done(good);
+    }
+    document.getElementById('chk').addEventListener('click',doCheck);
+    app.querySelectorAll('input').forEach(function(inp,i,all){inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(i<all.length-1)all[i+1].focus();else doCheck();}});});
+  }
+  function tapOrder(c){
+    setSteps(c.n,c.i);
+    var sets=c.sets, done=false, picked=sets.map(function(){return [];});
+    var html='<div class="card">'+c.phase+'<h2>'+c.title+'</h2><p class="hint">'+c.hint+'</p>';
+    sets.forEach(function(s,i){html+='<div class="dq" id="o'+i+'"><p class="txt">'+(i+1)+'. '+(s.dir==='cr'?'Ordre croissant (du plus petit au plus grand)':'Ordre décroissant (du plus grand au plus petit)')+'</p><div class="row" id="oc'+i+'"></div><p class="txt" style="font-size:1.05rem">Ton rangement : <span id="ol'+i+'"></span></p><div class="actions"><button class="btn" type="button" data-r="'+i+'">Effacer</button></div><p class="res" aria-live="polite"></p></div>';});
+    html+='<div class="actions"><button class="btn primary" type="button" id="chk">Vérifier</button></div><p class="fb" id="fb" aria-live="polite"></p></div>';
+    app.innerHTML=html;
+    sets.forEach(function(s,i){
+      var row=document.getElementById('oc'+i);
+      shuffle(s.nums).forEach(function(v){
+        var b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=nf(v);
+        b.addEventListener('click',function(){if(done||b.disabled)return; b.disabled=true; b.classList.add('used'); picked[i].push(v); document.getElementById('ol'+i).textContent=picked[i].map(nf).join(' ; ');});
+        row.appendChild(b);
+      });
+    });
+    app.querySelectorAll('[data-r]').forEach(function(b){b.addEventListener('click',function(){
+      if(done)return; var i=+b.dataset.r; picked[i]=[]; document.getElementById('ol'+i).textContent='';
+      document.querySelectorAll('#oc'+i+' .opt').forEach(function(x){x.disabled=false;x.classList.remove('used');});
+    });});
+    document.getElementById('chk').addEventListener('click',function(){
+      if(done)return; var fb=document.getElementById('fb');
+      if(picked.some(function(p,i){return p.length<sets[i].nums.length;})){fb.className='fb bad'; fb.textContent='Range tous les nombres de chaque ligne. N\'en oublie aucun !'; return;}
+      done=true; var good=0;
+      sets.forEach(function(s,i){
+        var want=s.nums.slice().sort(function(a,b){return s.dir==='cr'?a-b:b-a;}), ok=picked[i].every(function(v,j){return v===want[j];});
+        rec(s.dir==='cr'?'num:cr':'num:dec',ok); if(ok)good++;
+        var res=document.querySelector('#o'+i+' .res'); res.className='res fb '+(ok?'good':'bad');
+        res.textContent=ok?'Bravo !':'Le bon rangement : '+want.map(nf).join(' ; ');
+      });
+      addStars(good); document.getElementById('chk').hidden=true;
+      fb.className='fb '+(good===sets.length?'good':'bad'); fb.textContent=good+' sur '+sets.length+'.';
+      c.done(good);
+    });
+  }
+
+  /* trois leçons de vacances, même modèle : 3 étapes de révision, 2 d'exercices, une créature par étape */
+  function runLesson(cfg){
+    var sc=[], fns=[];
+    function fin(){showFinal(sc,cfg.totals,cfg.labels,start);}
+    function start(){
+      sc=cfg.totals.map(function(){return 0;});
+      openLesson(cfg.name,cfg.memo,5); fns[0]();
+    }
+    cfg.steps.forEach(function(mk,i){fns[i]=function(){mk(i,function(g){sc[i]=g; petEnd(cfg.pets,i,fns,fin);});};});
+    return start;
+  }
+  function mc(title,hint,phase,get,n){return function(i,done){mcScreen({n:5,i:i,phase:phase,title:title,hint:hint,items:get(n),done:done});};}
+  function pick(get,n){return function(){return shuffle(get()).slice(0,n);};}
+  var startGeo=runLesson({name:'Le vocabulaire de la géométrie',pets:GC,totals:[6,6,6,6,6],labels:['Les lignes','Deux droites','Points et segments','Vrai ou faux','Les mots'],
+    memo:'<p><b>Ligne brisée</b> : plusieurs segments mis bout à bout. <b>Ligne courbe</b> : pas de morceau droit.</p><p><b>Segment</b> : deux extrémités, il se note [AB] et se mesure. <b>Droite</b> : sans fin, elle se note (d) et ne se mesure pas.</p><p>Des points <b>alignés</b> sont sur la même droite. Le <b>milieu</b> est à égale distance des extrémités. Le <b>centre</b> est au milieu d\'un cercle.</p><p><b>Parallèles</b> : ne se croisent jamais. <b>Sécantes</b> : se croisent. <b>Perpendiculaires</b> : se croisent en angle droit.</p>',
+    steps:[
+      mc('1. Quelle ligne est-ce ?','Touche le bon nom.',PH_R,pick(geoLigneItems,6)),
+      mc('2. Deux droites','Parallèles, sécantes ou perpendiculaires ? Sois précise.',PH_R,pick(geoRelItems,6)),
+      mc('3. Points et segments','Touche le bon mot.',PH_R,pick(geoPtItems,6)),
+      mc('4. Vrai ou faux ?','Touche Vrai ou Faux.',PH_A,pick(geoVfItems,6)),
+      function(i,done){typScreen({n:5,i:i,phase:PH_A,title:'5. Écris le bon mot',hint:'Écris le mot de géométrie qui manque.',items:shuffle(geoMotsItems()).slice(0,6),done:done});}
+    ]});
+  var startPer=runLesson({name:'Le périmètre',pets:PC,totals:[4,6,4,5,3],labels:['Comprendre','Convertir','L\'opération','Calculer','Côté manquant'],
+    memo:'<p>Le <b>périmètre</b> est la longueur du <b>tour</b> d\'une figure : on <b>additionne tous les côtés</b>.</p><p>Il faut des côtés dans la <b>même unité</b> (convertis d\'abord : 1 cm = 10 mm, 1 m = 100 cm, 1 km = 1 000 m).</p><p>Écris toujours l\'<b>opération</b> et l\'<b>unité</b> du résultat.</p><p><b>Côté manquant</b> : périmètre − somme des côtés connus.</p>',
+    steps:[
+      mc('1. Le périmètre, c\'est quoi ?','Touche la bonne réponse.',PH_R,pick(perDefItems,4)),
+      mc('2. Convertir','Change l\'unité avant d\'additionner.',PH_R,pick(perConvItems,6)),
+      mc('3. L\'opération','Quelle addition donne le périmètre ?',PH_R,pick(perOpItems,4)),
+      function(i,done){typScreen({n:5,i:i,phase:PH_A,title:'4. Calcule le périmètre',hint:'Additionne tous les côtés. N\'oublie pas l\'unité dans ta réponse (par exemple : 54 cm).',items:perCalcItems(5),done:done});},
+      function(i,done){typScreen({n:5,i:i,phase:PH_A,title:'5. Trouve le côté manquant',hint:'Additionne les côtés connus, puis enlève cette somme au périmètre. Écris l\'unité.',items:perManqItems(3),done:done});}
+    ]});
+  var startNum=runLesson({name:'Comparer et ranger les nombres',pets:NC,totals:[6,4,5,3,3],labels:['Comparer','Croissant / décroissant','Le plus grand, le plus petit','Ranger croissant','Ranger décroissant'],
+    memo:'<p>Pour <b>comparer</b> deux grands nombres : celui qui a <b>le plus de chiffres</b> est le plus grand. S\'ils en ont autant, on compare <b>de gauche à droite</b> : le premier chiffre différent décide.</p><p><b>Croissant</b> : du plus petit au plus grand. <b>Décroissant</b> : du plus grand au plus petit.</p><p>Pour ranger : <b>n\'oublie aucun nombre</b>. Barre-les au fur et à mesure.</p>',
+    steps:[
+      mc('1. Plus grand ou plus petit ?','Touche < ou >.',PH_R,function(){return numCompItems(6);}),
+      mc('2. Croissant, décroissant','Touche la bonne réponse.',PH_R,function(){return numSensItems();}),
+      mc('3. Le plus grand, le plus petit','Compare les nombres chiffre après chiffre.',PH_R,function(){return numMaxItems(5);}),
+      function(i,done){tapOrder({n:5,i:i,phase:PH_A,title:'4. Range en ordre croissant',hint:'Touche les nombres dans l\'ordre, du premier au dernier. Utilise tous les nombres.',sets:numSets(3,'cr'),done:done});},
+      function(i,done){tapOrder({n:5,i:i,phase:PH_A,title:'5. Range en ordre décroissant',hint:'Touche les nombres dans l\'ordre, du plus grand au plus petit.',sets:numSets(3,'dec'),done:done});}
+    ]});
+  /* défi vacances : un mélange réglé sur les points faibles */
+  var dvS=[0,0,0];
+  function startDefi(){
+    dvS=[0,0,0]; trainRun=true; curLesson='Défi vacances';
+    openLesson('Le défi des vacances','<p>Un mélange de géométrie, de périmètre et de nombres, réglé sur tes points faibles.</p>',3);
+    var bank=geoLigneItems().concat(geoRelItems(),geoPtItems(),geoVfItems(),perDefItems(),perConvItems(),perOpItems(),numCompItems(6),numSensItems(),numMaxItems(4));
+    mcScreen({n:3,i:0,phase:PH_A,title:'Défi 1 : questions',hint:'Un peu de tout, avec plus de ce que tu rates.',items:pickAdaptive(bank,10),
+      done:function(g){dvS[0]=g; nextBtn('Suite',function(){
+        tapOrder({n:3,i:1,phase:PH_A,title:'Défi 2 : ranger',hint:'Touche les nombres dans l\'ordre demandé.',sets:numSets(1,'cr').concat(numSets(1,'dec')),done:function(g2){dvS[1]=g2; nextBtn('Suite',function(){
+          typScreen({n:3,i:2,phase:PH_A,title:'Défi 3 : périmètre',hint:'Écris le résultat avec l\'unité.',items:perCalcItems(2).concat(perManqItems(2)),done:function(g3){dvS[2]=g3; nextBtn('Voir mon score',function(){showFinal(dvS,[10,2,4],['Questions','Ranger','Périmètre'],startDefi);},app.firstChild);}});
+        },app.firstChild);}});
+      },app.firstChild);}});
+  }
+  function vacHTML(){
+    return '<h2>Spécial vacances</h2><p class="hint">Pour rattraper les évaluations de la période 1.</p><div class="lessons">'
+      +'<button class="lesson l3" type="button" id="go-geo"><b>Géométrie : le vocabulaire</b><span>droite, segment, parallèles…</span></button>'
+      +'<button class="lesson l2" type="button" id="go-per"><b>Le périmètre</b><span>additionner, unités, côté manquant</span></button>'
+      +'<button class="lesson l5" type="button" id="go-num"><b>Ranger les nombres</b><span>comparer, croissant, décroissant</span></button>'
+      +'<button class="lesson l4" type="button" id="go-defi"><b>Le défi des vacances</b><span>un mélange, réglé sur mes points faibles + une capsule</span></button></div>';
+  }
+
   /* accueil */
   function teamHTML(){
     var h='<div class="team">';
@@ -792,6 +1086,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
          +'<button class="lesson l2" type="button" id="go-seg"><b>Mesurer un segment</b><span>règle, cm, mm</span></button>'
          +'<button class="lesson l3" type="button" id="go-imp"><b>L\'imparfait</b><span>-ais, -ait, -ions, -iez, -aient</span></button>'
          +'<button class="lesson l4" type="button" id="go-train"><b>S\'entraîner : l\'imparfait</b><span>'+(impWeak().length?'réglé sur mes points faibles':'un mélange de tout')+'</span></button></div>')
+      +(prof==='eliott'?'':vacHTML())
       +(load(K('rev_gift'),0)?'':'<div class="caught"><div><b>Capsule offerte !</b>Pour tes entraînements déjà faits.</div></div><div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="gift">Lancer la capsule</button></div>')
       +weakHTML()
       +'<h2>Mon équipe : '+nbCaught()+' / '+ALL.length+'</h2>'+teamHTML()
@@ -801,7 +1096,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',f);}
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
     on('gift',function(){save(K('rev_gift'),1);capsuleGame(.4);});
-    on('go-verbe',startVerbe);on('go-det',startDet);on('go-trainE',startTrainE);
+    on('go-geo',startGeo);on('go-per',startPer);on('go-num',startNum);on('go-defi',startDefi);on('go-verbe',startVerbe);on('go-det',startDet);on('go-trainE',startTrainE);
   }
   homeBtn.addEventListener('click',home);
 
