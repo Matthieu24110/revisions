@@ -1445,7 +1445,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   var ctlS=[0,0];
   function startControle(id){
     var L=DEVL[id], d=devFind(id); if(!L||!d)return;
-    curDev=id; curBtn='ctl-'+id; ctlS=[0,0];
+    curDev=id; curBtn='ctl-'+id; ctlS=[0,0]; trainRun=true;
     openLesson('Contrôle : '+d.titre,'<p>Pour valider ta leçon : au moins 80 % de réussite. Ensuite, préviens papa.</p>',2);
     mcScreen({n:2,i:0,phase:PH_A,title:'Contrôle 1 : questions',hint:'10 questions, avec plus de ce que tu as raté.',items:pickAdaptive(L.bank(),10),
       done:function(g){ctlS[0]=g; nextBtn('Suite',function(){
@@ -1498,12 +1498,13 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   function devRewards(){
     var out='';
     devList().forEach(function(d){
-      var s=devState(d); if(!s||!s.assim||devSeen[d.id])return;
-      var pet=s.L.pets[4]; catchPet(pet.k); addStars(10); devSeen[d.id]=1; save(K('rev_devseen'),devSeen);
-      curLesson='Devoirs'; logEv({type:'score',score:'assimilée',detail:'Devoir validé : '+d.titre});
-      out+='<div class="caught big2">'+creature(pet,false)+'<div><b>Bravo '+kidName()+' ! Leçon assimilée</b>« '+d.titre+' » : tu as gagné '+pet.pet+' et 10 étoiles !</div></div>';
+      var s=devState(d); if(!s||!s.assim||devSeen[d.id]===2)return;
+      var pet=s.L.pets[4];
+      if(!devSeen[d.id]){catchPet(pet.k); addStars(10); devSeen[d.id]=1; save(K('rev_devseen'),devSeen);
+        curLesson='Devoirs'; logEv({type:'score',score:'assimilée',detail:'Devoir validé : '+d.titre});}
+      out+='<div class="caught big2">'+creature(pet,false)+'<div><b>Bravo '+kidName()+' ! Leçon assimilée</b>« '+d.titre+' » : tu as gagné '+pet.pet+' et 10 étoiles ! Il est dans ton équipe, en bas de la page.</div></div>';
     });
-    return out;
+    return out?out+'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="ackdev">Super !</button></div>':'';
   }
   /* auto-évaluation à la fin d'une leçon de devoir */
   function devFinalHTML(r){
@@ -1685,7 +1686,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     clearInterval(gameT); curDev=null;
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
-    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'+devRewards()+devoirsHTML()+rappelHTML()+missionHTML()+'<h2>Mes révisions</h2>'
+    var rw=devRewards();
+    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'+rw+devoirsHTML()+rappelHTML()+missionHTML()+'<h2>Mes révisions</h2>'
       +(prof==='eliott'
         ?'<div class="lessons"><button class="lesson" type="button" id="go-verbe"><b>Le verbe</b><span>radical et terminaison</span></button>'
          +'<button class="lesson l2" type="button" id="go-det"><b>Le déterminant</b><span>le, la, un, une, les, des…</span></button>'
@@ -1706,6 +1708,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){curBtn=id;f();});}
     app.querySelectorAll('.lessons .lesson[id]').forEach(function(b){b.insertAdjacentHTML('beforeend',badgeHTML(b.id));});
     on('go-rappel',startRappel);
+    on('ackdev',function(){Object.keys(devSeen).forEach(function(k){devSeen[k]=2;});save(K('rev_devseen'),devSeen);home();});
     devList().forEach(function(d){var L=DEVL[d.lecon];if(!L)return;on('dev-'+d.id,L.start);on('ctl-'+d.id,function(){startControle(d.id);});});
     on('misOk',function(){misDone[today()]=1;save(K('rev_mis'),misDone);addStars(4);curLesson='Mission maison';logEv({type:'score',score:'faite',detail:'Mission maison : '+missionToday()});home();});
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
