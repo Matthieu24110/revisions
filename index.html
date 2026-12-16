@@ -147,6 +147,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .opt.cr.sel,.opt.ce.sel{background:var(--sel)}
 .q input.tx{width:13rem;text-align:left}
 .fig{display:block;margin:6px 0 10px}
+.joke{font-weight:700;font-size:1.1rem;background:#fff8e1;border:2px dashed var(--ink);border-radius:14px;padding:8px 12px;margin:8px 0}
 .dev{border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin:10px 0;background:#fff;box-shadow:0 4px 0 var(--ink)}
 .dev.late{background:#fff0f0}.dev.soon{background:#fff8e1}.dev.done{background:var(--good-bg)}
 .dv-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}.dv-top b{font-family:var(--display);font-size:1.4rem}
@@ -1498,13 +1499,15 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   function devRewards(){
     var out='';
     devList().forEach(function(d){
-      var s=devState(d); if(!s||!s.assim||devSeen[d.id]===2)return;
+      var s=devState(d); if(!s||!s.assim||devSeen[d.id]==='g')return;
       var pet=s.L.pets[4];
-      if(!devSeen[d.id]){catchPet(pet.k); addStars(10); devSeen[d.id]=1; save(K('rev_devseen'),devSeen);
+      if(!devSeen[d.id]){addStars(10); devSeen[d.id]=1; save(K('rev_devseen'),devSeen);
         curLesson='Devoirs'; logEv({type:'score',score:'assimilée',detail:'Devoir validé : '+d.titre});}
-      out+='<div class="caught big2">'+creature(pet,false)+'<div><b>Bravo '+kidName()+' ! Leçon assimilée</b>« '+d.titre+' » : tu as gagné '+pet.pet+' et 10 étoiles ! Il est dans ton équipe, en bas de la page.</div></div>';
+      if(caughtSet[pet.k]){delete caughtSet[pet.k]; save(K('rev_team'),caughtSet);}
+      out+='<div class="caught big2">'+creature(pet,true)+'<div><b>Bravo '+kidName()+' ! Leçon assimilée</b>« '+d.titre+' » : +10 étoiles ! '+pet.pet+' t\'attend dans la capsule d\'or : attrape-le !</div></div>'
+        +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="capdev-'+d.id+'">Lancer la capsule d\'or</button></div>';
     });
-    return out?out+'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="ackdev">Super !</button></div>':'';
+    return out;
   }
   /* auto-évaluation à la fin d'une leçon de devoir */
   function devFinalHTML(r){
@@ -1708,7 +1711,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){curBtn=id;f();});}
     app.querySelectorAll('.lessons .lesson[id]').forEach(function(b){b.insertAdjacentHTML('beforeend',badgeHTML(b.id));});
     on('go-rappel',startRappel);
-    on('ackdev',function(){Object.keys(devSeen).forEach(function(k){devSeen[k]=2;});save(K('rev_devseen'),devSeen);home();});
+    devList().forEach(function(d){var L=DEVL[d.lecon];if(L)on('capdev-'+d.id,function(){capsuleGame(1,L.pets[4],d.id);});});
     devList().forEach(function(d){var L=DEVL[d.lecon];if(!L)return;on('dev-'+d.id,L.start);on('ctl-'+d.id,function(){startControle(d.id);});});
     on('misOk',function(){misDone[today()]=1;save(K('rev_mis'),misDone);addStars(4);curLesson='Mission maison';logEv({type:'score',score:'faite',detail:'Mission maison : '+missionToday()});home();});
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
@@ -1743,12 +1746,12 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   }
   /* mini-jeu : toucher « Lance ! » quand le curseur est dans la zone verte ; la zone s'agrandit à chaque raté */
   var gameT=null;
-  function capsuleGame(r){
+  function capsuleGame(r,target,devId){
     clearInterval(gameT);
-    var nx=null; LEG.forEach(function(u){if(!nx&&!caughtSet[u.k])nx=u;});
+    var nx=target||null; if(!nx)LEG.forEach(function(u){if(!nx&&!caughtSet[u.k])nx=u;});
     if(!nx){addStars(5); app.innerHTML='<div class="card final"><h2>Toutes les légendes !</h2><p>Tu les as toutes. Bonus : +5 étoiles.</p>'+teamHTML()+'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="toHome">Accueil</button></div></div>'; document.getElementById('toHome').addEventListener('click',home); return;}
     var tries=0, base=r>=.9?38:r>=.7?24:14, grow=r>=.9?10:r>=.7?5:3, maxT=r>=.9?99:r>=.7?5:3, pos=0, dir=1, zl=0, over=false;
-    app.innerHTML='<div class="card"><h2>Capture la légende !</h2><p class="hint">Touche <b>Lance !</b> quand le trait noir est dans la zone verte. '+(maxT<99?'Tu as <b>'+maxT+' essais</b>.':'Si tu rates, la zone grandit.')+'</p>'
+    app.innerHTML='<div class="card"><h2>'+(target?'Attrape '+nx.pet+' !':'Capture la légende !')+'</h2><p class="hint">Touche <b>Lance !</b> quand le trait noir est dans la zone verte. '+(maxT<99?'Tu as <b>'+maxT+' essais</b>.':'Si tu rates, la zone grandit.')+'</p>'
       +'<div class="cg" id="cg">'+creature(nx,true)+'</div><div class="gbar"><i id="gz"></i><b id="gc"></b></div>'
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="lance">Lance !</button></div><p class="fb" id="gfb" aria-live="polite"></p></div>';
     var gz=document.getElementById('gz'), gc=document.getElementById('gc'), fb=document.getElementById('gfb'), z=0;
@@ -1761,6 +1764,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
         over=true; clearInterval(gameT); catchPet(nx.k); addStars(3);
         document.getElementById('cg').innerHTML=creature(nx,false);
         fb.className='fb good'; fb.textContent='Attrapé ! '+nx.pet+' rejoint ta collection. +3 étoiles';
+        if(devId){devSeen[devId]='g'; save(K('rev_devseen'),devSeen);}
+        fb.insertAdjacentHTML('afterend',jokeHTML(nx));
         var a=document.createElement('div'); a.className='actions'; a.style.justifyContent='center'; a.innerHTML='<button class="btn primary" type="button" id="toColl">Voir ma collection</button>';
         app.firstChild.appendChild(a); document.getElementById('toColl').addEventListener('click',home);
       }else{
@@ -1778,8 +1783,39 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     a.innerHTML='<button class="btn primary" type="button">'+label+'</button>';
     host.appendChild(a);a.firstChild.addEventListener('click',fn);
   }
+
+  /* une blague par créature, pour fêter chaque capture */
+  var JOKES=[
+    'Pourquoi le livre de maths est-il triste ? Parce qu\'il a trop de problèmes.',
+    'Que dit le 0 au 8 ? Oh, tu as mis une ceinture !',
+    'Pourquoi le triangle ne se dispute jamais ? Il préfère arrondir les angles.',
+    'Que fait une fraise sur un cheval ? Tagada, tagada !',
+    'Que dit une imprimante dans l\'eau ? J\'ai papier !',
+    'Quel est le comble pour un électricien ? De ne pas être au courant.',
+    'Quel est le comble pour un jardinier ? De raconter des salades.',
+    'Pourquoi les poissons vivent-ils dans l\'eau salée ? Parce que le poivre les fait éternuer.',
+    'Quel est le fruit préféré des profs d\'histoire ? Les dattes.',
+    'Pourquoi les plongeurs plongent-ils en arrière ? Parce que sinon, ils tombent dans le bateau.',
+    'Que dit un escargot sur le dos d\'une tortue ? Youpi, ça va vite !',
+    'Qu\'est-ce qui fait 99 fois tic et une fois toc ? Un mille-pattes avec une jambe de bois.',
+    'Pourquoi les éléphants n\'aiment pas les ordinateurs ? Ils ont peur de la souris.',
+    'Quel est le sport le plus silencieux ? Le parachute.',
+    'Comment appelle-t-on un chat tombé dans un pot de peinture à Noël ? Un chat-peint de Noël.',
+    'Quel est le comble pour une couturière ? De perdre le fil.',
+    'Monsieur et Madame Térieur ont deux fils. Comment s\'appellent-ils ? Alain et Alex !',
+    'Quel est le comble pour un professeur de musique ? De ne pas avoir la note.',
+    'Qu\'est-ce qui a des dents mais ne mange jamais ? Un peigne.',
+    'Pourquoi le verbe est-il toujours fatigué ? Parce qu\'il se conjugue à tous les temps.',
+    'Quel est l\'animal le plus heureux ? Le hibou, parce que sa femme est chouette.',
+    'Pourquoi le stylo est-il toujours fatigué ? Parce qu\'il a trop de mines.',
+    'Quel est le comble pour un géomètre ? De tourner en rond.',
+    'Pourquoi l\'horloge est-elle punie ? Parce qu\'elle a sonné les cloches.'
+  ];
+  var JOKE_SP={fe5:'Pourquoi Féminor ne se dispute jamais ? Parce qu\'il est toujours d\'accord… avec le nom !',dv5:'Pourquoi Divisor partage toujours ses bonbons ? Parce qu\'un bon partage, c\'est équitable, et le reste, c\'est pour papa !'};
+  function joke(u){if(JOKE_SP[u.k])return JOKE_SP[u.k];var h=0,i;for(i=0;i<u.k.length;i++)h=(h*31+u.k.charCodeAt(i))%9973;return JOKES[h%JOKES.length];}
+  function jokeHTML(u){return '<p class="joke">😄 '+u.pet+' te raconte une blague : '+joke(u)+'</p>';}
   function caughtBanner(u){
-    return '<div class="caught">'+creature(u,false)+'<div><b>'+u.pet+' attrapé !</b>Exercice terminé</div></div>';
+    return '<div class="caught">'+creature(u,false)+'<div><b>'+u.pet+' attrapé !</b>Exercice terminé</div></div>'+jokeHTML(u);
   }
 
   /* =========================== LEÇON 1 : LES MASSES =========================== */
