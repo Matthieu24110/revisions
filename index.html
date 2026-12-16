@@ -147,6 +147,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .opt.cr.sel,.opt.ce.sel{background:var(--sel)}
 .q input.tx{width:13rem;text-align:left}
 .fig{display:block;margin:6px 0 10px}
+.dev{border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin:10px 0;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.dev.late{background:#fff0f0}.dev.soon{background:#fff8e1}.dev.done{background:var(--good-bg)}
+.dv-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}.dv-top b{font-family:var(--display);font-size:1.4rem}
+.due{font-weight:800;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);background:#fff}.due.late{background:#ff9b9b}.due.soon{background:#ffd23f}.due.done{background:#8fe3c0}
+.pbar{height:16px;border:2px solid var(--ink);border-radius:999px;background:#eef2fa;margin:10px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--good)}
+.stages{display:flex;flex-wrap:wrap;gap:6px}.stages span{font-weight:800;font-size:.95rem;padding:2px 8px;border-radius:10px;border:2px solid #b8c2d6;color:#7a869c}
+.stages span.mid{border-color:var(--ink);color:var(--ink);background:#fff8e1}.stages span.on{border-color:var(--good);color:#fff;background:var(--good)}
+.dmsg{font-weight:700;margin:8px 0 0}.caught.lock{opacity:.9;background:#f1f1f6}.caught.big2{background:#ffe08a}
 .bd{font-style:normal;font-weight:800;font-size:.95rem;align-self:flex-start;margin-top:4px;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);background:#fff}
 .bd.or{background:#ffd23f}.bd.argent{background:#e3e8f2}.bd.bronze{background:#f2c08f}.bd.try{background:#fff;opacity:.85}.bd.new{background:#fff;opacity:.7}
 .daily{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;font-family:var(--body);color:var(--ink);padding:12px 18px;margin:12px 0;border:3px solid var(--ink);border-radius:18px;background:#ffe08a;box-shadow:0 5px 0 var(--ink);cursor:pointer}
@@ -295,8 +303,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     {k:'cu4',name:'Graphix',pet:'Graphix',tag:'Savant',color:'#f6c445',scale:.9,feat:'tail'},
     {k:'cu5',name:'Savantor',pet:'Savantor',tag:'Savant',color:'#a77bca',scale:.9,feat:'spikes'}
   ];
-  var ALLC=UNITS.concat(MES,IMP,VC,DC,LEG,GC,PC,NC,POC,GMC,PBC,CUC);
-  var ALL=(prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP,GC,PC,NC,POC,GMC,PBC,CUC)).concat(LEG);
+  var FEMC=[{k:'fe1',name:'Ajoutix',pet:'Ajoutix',tag:'Devoir',color:'#ff8fb1',scale:.9,feat:'bow'},{k:'fe2',name:'Doublix',pet:'Doublix',tag:'Devoir',color:'#ffb86b',scale:.9,feat:'ears'},
+    {k:'fe3',name:'Sonorix',pet:'Sonorix',tag:'Devoir',color:'#7fd4ff',scale:.9,feat:'antenna'},{k:'fe4',name:'Transformix',pet:'Transformix',tag:'Devoir',color:'#9be37a',scale:.9,feat:'leaf'},
+    {k:'fe5',name:'Féminor',pet:'Féminor',tag:'Leçon assimilée',color:'#e05fa8',scale:1.05,feat:'spikes'}];
+  var DIVC=[{k:'dv1',name:'Partagix',pet:'Partagix',tag:'Devoir',color:'#6fb6ff',scale:.9,feat:'horns'},{k:'dv2',name:'Dividor',pet:'Dividor',tag:'Devoir',color:'#ffd166',scale:.9,feat:'tail'},
+    {k:'dv3',name:'Quotientix',pet:'Quotientix',tag:'Devoir',color:'#8ee3c8',scale:.9,feat:'ears'},{k:'dv4',name:'Restix',pet:'Restix',tag:'Devoir',color:'#f28c8c',scale:.9,feat:'antenna'},
+    {k:'dv5',name:'Divisor',pet:'Divisor',tag:'Leçon assimilée',color:'#5b6cff',scale:1.05,feat:'spikes'}];
+  var ALLC=UNITS.concat(MES,IMP,VC,DC,LEG,GC,PC,NC,POC,GMC,PBC,CUC,FEMC,DIVC);
+  var ALL=(prof==='eliott'?VC.concat(DC):UNITS.concat(MES,IMP,GC,PC,NC,POC,GMC,PBC,CUC,FEMC,DIVC)).concat(LEG);
   var trainRun=false;
   function byK(k){for(var i=0;i<ALLC.length;i++)if(ALLC[i].k===k)return ALLC[i];}
   function st(w){return ' stroke="'+INK+'" stroke-width="'+(w||3.5)+'" stroke-linejoin="round" stroke-linecap="round"';}
@@ -345,7 +359,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     if((m=key.match(/^(\w+)>(\w+)$/)))return 'Convertir des '+m[1]+' en '+m[2];
     if((m=key.match(/^calc:(\w+)\+(\w+)$/)))return 'Additionner des '+m[1]+' et des '+m[2];
     if((m=key.match(/^nom:(\w+)$/))){var u=byK(m[1]);return 'Retenir : '+(u?u.name+' = '+u.k:m[1]);}
-    var L={'poly:nom':'Nommer un polygone selon ses côtés','poly:tri':'Reconnaître un triangle équilatéral, isocèle, rectangle','poly:voc':'Vocabulaire des polygones (côté, sommet)','poly:vf':'Vrai ou faux sur les polygones','poly:mot':'Écrire le nom des polygones et triangles','gram:nat':'Nature des mots (déterminant, nom, verbe, adjectif)','gram:grp':'Trouver le groupe d\'un verbe','gram:tps':'Passé, présent ou futur','gram:pres:1':'Présent des verbes du 1er groupe','gram:pres:2':'Présent des verbes du 2e groupe','gram:pres:3':'Présent de être, avoir, aller, faire','unit:long':'Choisir l\'unité de longueur','unit:masse':'Choisir l\'unité de masse','pb:consigne':'Lire la consigne jusqu\'au bout','pb:op':'Choisir l\'opération d\'un problème','pb:calc':'Résoudre un problème','cult:dig':'La digestion','cult:ww1':'La Première Guerre mondiale','cult:geo':'Se repérer sur un planisphère','cult:graph':'Lire un graphique en barres','cult:vf':'Sciences, histoire, géo : vrai ou faux','geo:ligne':'Reconnaître ligne brisée, courbe, droite, segment','geo:rel':'Parallèles, sécantes, perpendiculaires','geo:pt':'Points, extrémités, milieu, centre, notation [AB]','geo:vf':'Vrai ou faux en géométrie','geo:mot':'Écrire le vocabulaire de géométrie','per:def':'Comprendre le périmètre','per:conv':'Convertir mm, cm, m, km','per:op':'Choisir l\'addition du périmètre','per:calc':'Calculer un périmètre','per:unit':'Écrire l\'unité de la réponse','per:manq':'Trouver un côté manquant','num:comp':'Comparer deux grands nombres','num:sens':'Sens de croissant et décroissant','num:max':'Trouver le plus grand ou le plus petit','num:cr':'Ranger en ordre croissant','num:dec':'Ranger en ordre décroissant','verb:cut':'Couper le verbe entre radical et terminaison','verb:term':'Comprendre que la terminaison change','verb:rad':'Reconnaître le radical (même sens)','verb:inf':'Trouver le radical à partir de l\'infinitif','verb:fin:présent':'Terminaison au présent','verb:fin:imparfait':'Terminaison à l\'imparfait','verb:fin:futur':'Terminaison au futur','det:rep':'Repérer les déterminants dans une phrase','det:fem':'Déterminants féminins singuliers','det:masc':'Déterminants masculins singuliers','det:plur':'Déterminants pluriels','det:nombre':'Savoir si le nom est singulier ou pluriel grâce au déterminant','det:genre':'Savoir si le nom est féminin ou masculin grâce au déterminant','det:test':'Test du remplacement (le, la, un, une, les, des)','tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
+    var L={'fem:regle':'Reconnaître la règle du féminin','fem:e':'Féminin : on ajoute un e','fem:double':'Féminin : on double la consonne','fem:son':'Féminin : ajouter une lettre pour le son','fem:fin':'Féminin : la fin qui se transforme (-euse, -trice, -ve, -ère…)','fem:change':'Féminin : le mot qui change complètement','fem:pareil':'Féminin : le mot qui ne change pas','div:voc':'Dividende, diviseur, quotient, reste','div:sens':'Valeur d\'une part ou nombre de parts','div:egal':'Écrire a = (b × q) + r','div:q':'Trouver le quotient','div:r':'Trouver le reste','div:reste':'Le reste plus petit que le diviseur','poly:nom':'Nommer un polygone selon ses côtés','poly:tri':'Reconnaître un triangle équilatéral, isocèle, rectangle','poly:voc':'Vocabulaire des polygones (côté, sommet)','poly:vf':'Vrai ou faux sur les polygones','poly:mot':'Écrire le nom des polygones et triangles','gram:nat':'Nature des mots (déterminant, nom, verbe, adjectif)','gram:grp':'Trouver le groupe d\'un verbe','gram:tps':'Passé, présent ou futur','gram:pres:1':'Présent des verbes du 1er groupe','gram:pres:2':'Présent des verbes du 2e groupe','gram:pres:3':'Présent de être, avoir, aller, faire','unit:long':'Choisir l\'unité de longueur','unit:masse':'Choisir l\'unité de masse','pb:consigne':'Lire la consigne jusqu\'au bout','pb:op':'Choisir l\'opération d\'un problème','pb:calc':'Résoudre un problème','cult:dig':'La digestion','cult:ww1':'La Première Guerre mondiale','cult:geo':'Se repérer sur un planisphère','cult:graph':'Lire un graphique en barres','cult:vf':'Sciences, histoire, géo : vrai ou faux','geo:ligne':'Reconnaître ligne brisée, courbe, droite, segment','geo:rel':'Parallèles, sécantes, perpendiculaires','geo:pt':'Points, extrémités, milieu, centre, notation [AB]','geo:vf':'Vrai ou faux en géométrie','geo:mot':'Écrire le vocabulaire de géométrie','per:def':'Comprendre le périmètre','per:conv':'Convertir mm, cm, m, km','per:op':'Choisir l\'addition du périmètre','per:calc':'Calculer un périmètre','per:unit':'Écrire l\'unité de la réponse','per:manq':'Trouver un côté manquant','num:comp':'Comparer deux grands nombres','num:sens':'Sens de croissant et décroissant','num:max':'Trouver le plus grand ou le plus petit','num:cr':'Ranger en ordre croissant','num:dec':'Ranger en ordre décroissant','verb:cut':'Couper le verbe entre radical et terminaison','verb:term':'Comprendre que la terminaison change','verb:rad':'Reconnaître le radical (même sens)','verb:inf':'Trouver le radical à partir de l\'infinitif','verb:fin:présent':'Terminaison au présent','verb:fin:imparfait':'Terminaison à l\'imparfait','verb:fin:futur':'Terminaison au futur','det:rep':'Repérer les déterminants dans une phrase','det:fem':'Déterminants féminins singuliers','det:masc':'Déterminants masculins singuliers','det:plur':'Déterminants pluriels','det:nombre':'Savoir si le nom est singulier ou pluriel grâce au déterminant','det:genre':'Savoir si le nom est féminin ou masculin grâce au déterminant','det:test':'Test du remplacement (le, la, un, une, les, des)','tbl:x10':'Comprendre le passage d\'une colonne à l\'autre (× 10)','pes:poids':'Peser avec des poids de plusieurs unités','pb:panier':'Résoudre un problème de masses (tout mettre en grammes)','seg:zero':'Placer le zéro de la règle sur le segment','seg:lire':'Lire les cm et les mm sur la règle','seg:construire':'Construire un segment d\'une longueur donnée','seg:barres':'Passer des cm et mm au total en mm','seg:mmmax':'Se souvenir que les mm ne dépassent pas 9','seg:conv':'Convertir des cm,mm en mm','seg:add':'Ne pas additionner des cm et des mm','imp:rad':'Retrouver le radical (la partie qui ne change pas)','imp:term':'Reconnaître que les terminaisons sont les mêmes pour tous les verbes','imp:iss':'Penser au « iss » des verbes du 2e groupe','imp:conj:1':'Conjuguer un verbe du 1er groupe à l\'imparfait','imp:conj:2':'Conjuguer un verbe du 2e groupe à l\'imparfait','imp:conj:3':'Conjuguer un verbe du 3e groupe à l\'imparfait','imp:end:ais':'Terminaison -ais (je, tu)','imp:end:ait':'Terminaison -ait (il, elle, on)','imp:end:ions':'Terminaison -ions (nous)','imp:end:iez':'Terminaison -iez (vous)','imp:end:aient':'Terminaison -aient (ils, elles)'};
     return L[key]||key;
   }
   function weakList(){
@@ -1029,10 +1043,12 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var sc=[], fns=[];
     function fin(){showFinal(sc,cfg.totals,cfg.labels,start);}
     function start(){
-      sc=cfg.totals.map(function(){return 0;});
+      sc=cfg.totals.map(function(){return 0;}); curDev=cfg.dev||null;
       openLesson(cfg.name,cfg.memo,5); fns[0]();
     }
-    cfg.steps.forEach(function(mk,i){fns[i]=function(){mk(i,function(g){sc[i]=g; petEnd(cfg.pets,i,fns,fin);});};});
+    cfg.steps.forEach(function(mk,i){fns[i]=function(){mk(i,function(g){sc[i]=g;
+      if(cfg.dev){prog[cfg.dev]=Math.max(prog[cfg.dev]||0,i+1);save(K('rev_prog'),prog);}
+      if(cfg.dev&&i===cfg.pets.length-1)holdEnd(cfg.pets,fin); else petEnd(cfg.pets,i,fns,fin);});};});
     return start;
   }
   function mc(title,hint,phase,get,n){return function(i,done){mcScreen({n:5,i:i,phase:phase,title:title,hint:hint,items:get(n),done:done});};}
@@ -1089,7 +1105,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   function eclairBank(){
     if(prof==='eliott')return mkInfs().concat(mkIntr(),mkFins(),mkDfill(),mkDng(),mkDtest());
     var d=DET.map(function(x){return {q:x.s.replace('____','<b>____</b>'),opts:[x.ok].concat(x.bad),ok:x.ok,key:x.key};});
-    return d.concat(geoLigneItems(),geoRelItems(),geoPtItems(),geoVfItems(),perDefItems(),perConvItems(),perOpItems(),numCompItems(5),numSensItems(),numMaxItems(4),bulletinBank());
+    return d.concat(geoLigneItems(),geoRelItems(),geoPtItems(),geoVfItems(),perDefItems(),perConvItems(),perOpItems(),numCompItems(5),numSensItems(),numMaxItems(4),bulletinBank(),femFormItems(),femFinItems(),divSensItems(),divVocItems(3),divResteItems(3));
   }
   var lastEclair=[];
   function startEclair(){
@@ -1328,6 +1344,185 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
       +'<button class="lesson l4" type="button" id="go-cult"><b>Sciences, histoire, géo</b><span>digestion, 1914-1918, planisphère, graphiques</span></button></div>';
   }
 
+  /* =========================== DEVOIRS : leçons à rendre, délais, contrôle et validation =========================== */
+  /* Le fichier devoirs.json (à côté de l'appli) dit pour chaque enfant : quel devoir, pour quand, et son statut
+     (a_faire, a_retravailler, assimile). Claude le met à jour après avoir contrôlé le suivi. */
+  var DEV_DEFAULT={eleonore:[
+    {id:'fem',lecon:'fem',titre:'Le féminin des noms et des adjectifs',pour:'2026-12-17',statut:'a_faire'},
+    {id:'div',lecon:'div',titre:'Les sens de la division (partages)',pour:'2026-12-18',statut:'a_faire'}],eliott:[]};
+  var devData=load('rev_devdata',DEV_DEFAULT), curDev=null, prog=load(K('rev_prog'),{}), devSeen=load(K('rev_devseen'),{});
+  function devList(){return (devData&&devData[prof])||[];}
+  try{fetch('devoirs.json?x='+Date.now()).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(j&&j[prof]){devData=j; save('rev_devdata',j); if(!stepsWrap||stepsWrap.hidden)home();}
+  }).catch(function(){});}catch(e){}
+
+  /* --- le féminin --- */
+  var FEMW=[
+    ['ami','amie','e',1],['vrai','vraie','e'],['avocat','avocate','e',1],['fatigué','fatiguée','e'],['grand','grande','e'],['joli','jolie','e'],['marchand','marchande','e',1],
+    ['chien','chienne','double',1],['chat','chatte','double',1],['lion','lionne','double',1],['mignon','mignonne','double'],['naturel','naturelle','double'],['bon','bonne','double'],['cruel','cruelle','double'],['gentil','gentille','double'],
+    ['gros','grosse','son'],['long','longue','son'],
+    ['heureux','heureuse','fin'],['affreux','affreuse','fin'],['coureur','coureuse','fin',1],['menteur','menteuse','fin'],['acteur','actrice','fin',1],['positif','positive','fin'],['neuf','neuve','fin'],['sportif','sportive','fin'],
+    ['dernier','dernière','fin'],['boulanger','boulangère','fin',1],['berger','bergère','fin',1],['prince','princesse','fin',1],['frais','fraîche','fin'],['franc','franche','fin'],['beau','belle','fin'],['nouveau','nouvelle','fin'],['chameau','chamelle','fin',1],
+    ['dieu','déesse','change',1],['oncle','tante','change',1],['neveu','nièce','change',1],['père','mère','change',1],['garçon','fille','change',1],['roi','reine','change',1],
+    ['arbitre','arbitre','pareil',1],['tranquille','tranquille','pareil'],['malade','malade','pareil'],['élève','élève','pareil',1],['rouge','rouge','pareil'],['jeune','jeune','pareil']
+  ];
+  var FEMR={e:'on ajoute un e',double:'on double la consonne',son:'on ajoute une lettre pour le son',fin:'on transforme la fin',change:'le mot change complètement',pareil:'le mot ne change pas'};
+  function femOpts(w){
+    var m=w[0],c=w[1],o=[c],cand=[m+'e',m+m.slice(-1)+'e',m+'esse',c.slice(0,-1)+'e'+'e',m];
+    if(w[2]==='fin'||w[2]==='son'||w[2]==='change')cand.unshift(m+'e');
+    shuffle(cand).forEach(function(x){if(o.length<3&&o.indexOf(x)<0&&x!==c)o.push(x);});
+    return o;
+  }
+  function femRegleItems(){return shuffle(FEMW).slice(0,10).map(function(w){return {q:(w[3]?'un ':'')+'<b>'+w[0]+'</b> → '+(w[3]?'une ':'')+'<b>'+w[1]+'</b> : quelle règle ?',opts:[FEMR.e,FEMR.double,FEMR.son,FEMR.fin,FEMR.change,FEMR.pareil],ok:FEMR[w[2]],key:'fem:regle',keep:true,ex:w[0]+' → '+w[1]+' : '+FEMR[w[2]]+'.'};});}
+  function femFormItems(){return shuffle(FEMW).slice(0,10).map(function(w){return {q:'Le féminin de '+(w[3]?'un ':'')+'<b>'+w[0]+'</b> ?',opts:femOpts(w).map(function(x){return (w[3]?'une ':'')+x;}),ok:(w[3]?'une ':'')+w[1],key:'fem:'+w[2],ex:FEMR[w[2]]+'.'};});}
+  var FEMFIN=[['-eux','-euse','heureux → heureuse'],['-eur','-euse','menteur → menteuse'],['-teur','-trice','acteur → actrice (mais chanteur → chanteuse)'],['-f','-ve','sportif → sportive'],['-er','-ère','dernier → dernière'],['-e','-esse','prince → princesse'],['-eau','-elle','beau → belle'],['-s / -c','-che','frais → fraîche, franc → franche']];
+  function femFinItems(){var T=FEMFIN.map(function(x){return x[1];}).filter(function(v,i,a){return a.indexOf(v)===i;});
+    return FEMFIN.map(function(x){var o=[x[1]];shuffle(T).forEach(function(t){if(o.length<4&&o.indexOf(t)<0)o.push(t);});return {q:'Au féminin, la fin <b>'+x[0]+'</b> devient…',opts:o,ok:x[1],key:'fem:fin',ex:x[2]+'.'};});}
+  function femTypItems(n){
+    return shuffle(FEMW.filter(function(w){return w[2]!=='pareil';})).slice(0,n).map(function(w){return {q:'Écris le féminin de '+(w[3]?'un ':'')+'<b>'+w[0]+'</b>'+(w[3]?' (sans « une »)':''),ans:w[1],key:'fem:'+w[2],
+      chk:function(v){var t=v.trim().toLowerCase().replace(/^(une|la)\s+/,''),ok=norm(t)===norm(w[1]);return {ok:ok,msg:ok&&t!==w[1]?'Attention à l\'accent : '+w[1]+'.':(ok?'':FEMR[w[2]]+'.')};}};});
+  }
+  function femPhraseItems(){
+    return shuffle(FEMW.filter(function(w){return w[2]!=='pareil'&&w[2]!=='change';})).slice(0,8).map(function(w){
+      var q=w[3]?'C\'est une ____ très gentille. (<b>'+w[0]+'</b>)':'Ma cousine est ____. (<b>'+w[0]+'</b>)';
+      return {q:q.replace('____','<b>____</b>'),opts:femOpts(w),ok:w[1],key:'fem:'+w[2],ex:'Le mot est au féminin : '+w[1]+'.'};
+    });
+  }
+  /* --- la division --- */
+  function dq(){var a,b,q,r;do{b=rnd(3,9);a=rnd(b*3,b*11);q=Math.floor(a/b);r=a%b;}while(r===0||q===b||q===r||b===r||q===a);return {a:a,b:b,q:q,r:r};}
+  function divVocItems(n){var out=[],i,N=['dividende','diviseur','quotient','reste'];
+    for(i=0;i<n;i++){var d=dq(),k=rnd(0,3),v=[d.a,d.b,d.q,d.r][k];
+      out.push({q:'Dans <b>'+d.a+' : '+d.b+' = '+d.q+' reste '+d.r+'</b>, le nombre <b>'+v+'</b> est…',opts:N,ok:N[k],key:'div:voc',keep:true,ex:'Dividende : ce qu\'on partage. Diviseur : par combien on partage. Quotient : le résultat. Reste : ce qui n\'a pas pu être partagé.'});}
+    return out;}
+  var DSENS=[['J\'ai 50 bonbons à partager équitablement dans 8 sachets. Combien de bonbons par sachet ?','part'],['On partage 36 billes entre 4 enfants. Combien de billes chacun ?','part'],
+    ['Un ruban de 45 cm est coupé en 5 morceaux égaux. Quelle est la longueur d\'un morceau ?','part'],['Mamie partage 30 € entre ses 3 petits-enfants. Combien chacun reçoit-il ?','part'],
+    ['J\'ai 50 bonbons. Je fais des sachets de 6 bonbons. Combien de sachets ?','nb'],['28 élèves font des équipes de 4. Combien d\'équipes ?','nb'],
+    ['On range 60 œufs dans des boîtes de 6. Combien de boîtes ?','nb'],['Un car transporte 9 personnes par voyage. Combien de voyages pour 45 personnes ?','nb']];
+  function divSensItems(){return DSENS.map(function(x){return {q:x[0]+' On cherche…',opts:['la valeur d\'une part','le nombre de parts'],ok:x[1]==='part'?'la valeur d\'une part':'le nombre de parts',key:'div:sens',keep:true,
+    ex:x[1]==='part'?'On connaît le nombre de parts : on cherche combien dans chaque part.':'On connaît la valeur d\'une part : on cherche combien de parts on peut faire.'};});}
+  function divEgalItems(n){var out=[],i;
+    for(i=0;i<n;i++){var d=dq(),ok=d.a+' = ('+d.b+' × '+d.q+') + '+d.r,
+      o=[ok,d.a+' = ('+d.b+' × '+(d.q-1)+') + '+(d.r+d.b),d.a+' = ('+d.b+' × '+(d.q+1)+') + '+d.r];
+      out.push({q:'Combien de fois <b>'+d.b+'</b> dans <b>'+d.a+'</b> ? Quelle écriture est juste ?',opts:o,ok:ok,key:'div:egal',ex:d.b+' × '+d.q+' = '+(d.b*d.q)+', il reste '+d.r+'. Le reste doit être plus petit que '+d.b+'.'});}
+    return out;}
+  function divPbItems(n){var out=[],i,P=[
+      function(d){return 'J\'ai '+d.a+' bonbons à partager équitablement dans '+d.b+' sachets. Combien de bonbons par sachet, et combien en reste-t-il ?';},
+      function(d){return 'J\'ai '+d.a+' bonbons. Je fais des sachets de '+d.b+'. Combien de sachets, et combien de bonbons restent ?';},
+      function(d){return d.a+' billes sont partagées entre '+d.b+' enfants. Combien chacun, et combien en reste-t-il ?';},
+      function(d){return 'On range '+d.a+' livres sur des étagères de '+d.b+' livres. Combien d\'étagères pleines, et combien de livres restent ?';}];
+    for(i=0;i<n;i++){var d=dq(),f=P[rnd(0,3)];
+      out.push((function(d,t){return {q:t+'<br><small>Écris le quotient puis le reste, par exemple : 6 reste 2</small>',ans:d.q+' reste '+d.r,key:'div:q',
+        chk:function(v){var m=(v.match(/\d+/g)||[]).map(Number),a=m[0]===d.q,b=m[1]===d.r;return {ok:a&&b,subs:[['div:q',a],['div:r',b]],msg:a&&b?'':d.a+' = ('+d.b+' × '+d.q+') + '+d.r+'.'};}};})(d,f(d)));}
+    return out;}
+  function divResteItems(n){var out=[],i;
+    for(i=0;i<n;i++){var d=dq(),t=rnd(0,2),s,ok;
+      if(t===0){s=d.a+' : '+d.b+' = '+d.q+' reste '+d.r;ok='Vrai';}
+      else if(t===1){s=d.a+' : '+d.b+' = '+(d.q-1)+' reste '+(d.r+d.b);ok='Faux';}
+      else{s=d.a+' : '+d.b+' = '+(d.q+1)+' reste '+d.r;ok='Faux';}
+      out.push({q:'<b>'+s+'</b> : vrai ou faux ?',opts:['Vrai','Faux'],ok:ok,key:'div:reste',keep:true,ex:t===1?'Le reste '+(d.r+d.b)+' est plus grand que le diviseur '+d.b+' : on peut encore partager.':d.a+' = ('+d.b+' × '+d.q+') + '+d.r+'.'});}
+    return out;}
+
+
+  var startFem=runLesson({dev:'fem',name:'Le féminin des noms et des adjectifs',pets:FEMC,totals:[6,6,6,6,6],labels:['Quelle règle ?','Le bon féminin','Les fins qui changent','Écris le féminin','Dans la phrase'],
+    memo:'<p>En général, on <b>ajoute un e</b> : un ami, une amie ; vrai, vraie.</p><p>Parfois on <b>double la consonne</b> : chienne, chatte, lionne, mignonne, naturelle.</p><p>Parfois on <b>ajoute une lettre pour le son</b> : grosse, longue.</p><p>Parfois on <b>transforme la fin</b> : -eux → -euse (heureuse), -eur → -euse (menteuse), -teur → -trice (actrice), -f → -ve (sportive), -er → -ère (dernière), -e → -esse (princesse), -s / -c → -che (fraîche, franche), -eau → -elle (belle).</p><p>Parfois le mot <b>change complètement</b> : dieu, déesse ; oncle, tante ; neveu, nièce.</p><p>Parfois le mot <b>ne change pas</b> : une arbitre, tranquille, malade.</p>',
+    steps:[mc('1. Quelle règle ?','Compare le masculin et le féminin.',PH_R,pick(femRegleItems,6)),
+      mc('2. Le bon féminin','Touche la bonne écriture.',PH_R,pick(femFormItems,6)),
+      mc('3. Les fins qui changent','Que devient la fin du mot ?',PH_R,pick(femFinItems,6)),
+      function(i,done){typScreen({n:5,i:i,phase:PH_A,title:'4. Écris le féminin',hint:'Écris juste le mot au féminin, avec les accents.',items:femTypItems(6),done:done});},
+      mc('5. Dans la phrase','Choisis le mot bien accordé au féminin.',PH_A,pick(femPhraseItems,6))]});
+  var startDiv=runLesson({dev:'div',name:'Les sens de la division',pets:DIVC,totals:[6,6,4,4,6],labels:['Les mots de la division','Quel partage ?','La bonne écriture','Résoudre','Le reste'],
+    memo:'<p>La <b>division</b> sert à faire un <b>partage en parts égales</b> (partage équitable).</p><p>Si on connaît le <b>nombre de parts</b>, elle sert à trouver la <b>valeur d\'une part</b>. Si on connaît la <b>valeur d\'une part</b>, elle sert à trouver le <b>nombre de parts</b>.</p><p>50 : 8 = 6 reste 2, c\'est aussi 50 = (8 × 6) + 2.<br>50 : <b>dividende</b> (ce qu\'on partage). 8 : <b>diviseur</b>. 6 : <b>quotient</b>. 2 : <b>reste</b> (ce qui n\'a pas pu être partagé).</p><p>⚠ Le reste doit toujours être <b>plus petit que le diviseur</b>.</p>',
+    steps:[mc('1. Les mots de la division','Dividende, diviseur, quotient ou reste ?',PH_R,function(){return divVocItems(6);}),
+      mc('2. Quel partage ?','On connaît le nombre de parts, ou la valeur d\'une part ?',PH_R,pick(divSensItems,6)),
+      mc('3. La bonne écriture','Combien de fois le diviseur dans le dividende ? Vérifie que le reste est plus petit que le diviseur.',PH_R,function(){return divEgalItems(4);}),
+      function(i,done){typScreen({n:5,i:i,phase:PH_A,title:'4. Résous le problème',hint:'Cherche combien de fois, puis le reste. Écris par exemple : 6 reste 2.',items:divPbItems(4),done:done});},
+      mc('5. Vrai ou faux ?','Calcule (diviseur × quotient) + reste, et vérifie le reste.',PH_A,function(){return divResteItems(6);})]});
+  var DEVL={
+    fem:{start:startFem,pets:FEMC,bank:function(){return femRegleItems().concat(femFormItems(),femFinItems(),femPhraseItems());},typ:function(){return femTypItems(4);}},
+    div:{start:startDiv,pets:DIVC,bank:function(){return divVocItems(4).concat(divSensItems(),divEgalItems(3),divResteItems(4));},typ:function(){return divPbItems(3);}}
+  };
+  /* entraînement de contrôle : 10 questions réglées sur les erreurs + 3 à écrire ; seuil 80 % */
+  var ctlS=[0,0];
+  function startControle(id){
+    var L=DEVL[id], d=devFind(id); if(!L||!d)return;
+    curDev=id; curBtn='ctl-'+id; ctlS=[0,0];
+    openLesson('Contrôle : '+d.titre,'<p>Pour valider ta leçon : au moins 80 % de réussite. Ensuite, préviens papa.</p>',2);
+    mcScreen({n:2,i:0,phase:PH_A,title:'Contrôle 1 : questions',hint:'10 questions, avec plus de ce que tu as raté.',items:pickAdaptive(L.bank(),10),
+      done:function(g){ctlS[0]=g; nextBtn('Suite',function(){
+        typScreen({n:2,i:1,phase:PH_A,title:'Contrôle 2 : à écrire',hint:'Écris tes réponses.',items:L.typ(),done:function(g2){ctlS[1]=g2; nextBtn('Voir mon résultat',function(){showFinal(ctlS,[10,L.typ().length],['Questions','À écrire'],function(){startControle(id);});},app.firstChild);}});
+      },app.firstChild);}});
+  }
+  function devFind(id){var r=null;devList().forEach(function(d){if(d.id===id)r=d;});return r;}
+  function holdEnd(pets,fin){
+    var pet=pets[4], host=app.firstChild;
+    host.insertAdjacentHTML('beforeend','<div class="caught lock">'+creature(pet,true)+'<div><b>'+pet.pet+' t\'attend…</b>Ce dernier monstre se gagne quand ta leçon est <b>assimilée</b> : fais le contrôle, puis préviens papa.</div></div>');
+    nextBtn('Voir mon score',fin,host);
+  }
+  function dayDiff(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d-n)/864e5);}
+  function dueLabel(iso){
+    var k=dayDiff(iso),p=iso.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),j=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][dt.getDay()]+' '+(+p[2])+'/'+(+p[1]);
+    if(k<0)return {t:'Pour '+j+' : en retard de '+(-k)+' jour'+(k<-1?'s':'')+' !',c:'late'};
+    if(k===0)return {t:'Pour '+j+' : c\'est aujourd\'hui !',c:'late'};
+    if(k===1)return {t:'Pour '+j+' : c\'est demain',c:'soon'};
+    return {t:'Pour '+j+' : dans '+k+' jours',c:'ok'};
+  }
+  function devState(d){
+    var L=DEVL[d.lecon]; if(!L)return null;
+    var steps=Math.min(5,prog[d.id]||0), done=best['dev-'+d.id]!=null, lr=best['dev-'+d.id]||0, cr=best['ctl-'+d.id], assim=d.statut==='assimile'&&done;
+    var stage=assim?3:(cr!=null&&cr>=.8)?2:done?1:0;
+    return {L:L,steps:steps,done:done,lr:lr,cr:cr,assim:assim,stage:stage};
+  }
+  function devoirsHTML(){
+    var L=devList(), h='<h2>Mes devoirs</h2>';
+    if(!L.length)return h+'<p class="hint">Pas de devoirs en ce moment. Bravo !</p>';
+    L.forEach(function(d){
+      var s=devState(d); if(!s)return;
+      var due=s.assim?{t:'Leçon assimilée ✓',c:'done'}:dueLabel(d.pour);
+      var pct=Math.round((s.steps/5)*50+(s.done?10:0)+(s.stage>=2?20:0)+(s.assim?20:0));
+      var msg=s.assim?'Bravo, leçon assimilée ! Tu as gagné '+s.L.pets[4].pet+'.'
+        :d.statut==='a_retravailler'?'Claude a contrôlé : encore un peu d\'entraînement. Fais le contrôle jusqu\'à 80 %.'
+        :s.stage===2?'Contrôle réussi ('+Math.round(s.cr*100)+' %) ! Préviens papa : « J\'ai fini mon devoir ». Claude va vérifier et débloquer ton monstre.'
+        :s.done?'Leçon finie ('+Math.round(s.lr*100)+' %). Maintenant le contrôle : il faut 80 %.'
+        :s.steps?'Leçon commencée : '+s.steps+' étape'+(s.steps>1?'s':'')+' sur 5.':'À faire.';
+      h+='<div class="dev '+due.c+'"><div class="dv-top"><b>'+d.titre+'</b><span class="due '+due.c+'">'+due.t+'</span></div>'
+        +'<div class="pbar"><i style="width:'+pct+'%"></i></div>'
+        +'<div class="stages"><span class="'+(s.done?'on':s.steps?'mid':'')+'">1. Leçon '+s.steps+'/5</span><span class="'+(s.stage>=2?'on':s.cr!=null?'mid':'')+'">2. Contrôle'+(s.cr!=null?' '+Math.round(s.cr*100)+' %':'')+'</span><span class="'+(s.stage>=2?'on':'')+'">3. Prévenir papa</span><span class="'+(s.assim?'on':'')+'">4. Assimilée'+(s.assim?' ✓':'')+'</span></div>'
+        +'<p class="dmsg">'+msg+'</p>'
+        +(s.assim?'':'<div class="actions"><button class="btn'+(s.done?'':' primary')+'" type="button" id="dev-'+d.id+'">'+(s.done?'Refaire la leçon':s.steps?'Reprendre la leçon':'Commencer la leçon')+'</button>'
+          +(s.done?' <button class="btn primary" type="button" id="ctl-'+d.id+'">Faire le contrôle</button>':'')+'</div>')
+        +'</div>';
+    });
+    return h;
+  }
+  /* récompense finale : quand Claude a marqué la leçon « assimilée » */
+  function devRewards(){
+    var out='';
+    devList().forEach(function(d){
+      var s=devState(d); if(!s||!s.assim||devSeen[d.id])return;
+      var pet=s.L.pets[4]; catchPet(pet.k); addStars(10); devSeen[d.id]=1; save(K('rev_devseen'),devSeen);
+      curLesson='Devoirs'; logEv({type:'score',score:'assimilée',detail:'Devoir validé : '+d.titre});
+      out+='<div class="caught big2">'+creature(pet,false)+'<div><b>Bravo '+kidName()+' ! Leçon assimilée</b>« '+d.titre+' » : tu as gagné '+pet.pet+' et 10 étoiles !</div></div>';
+    });
+    return out;
+  }
+  /* auto-évaluation à la fin d'une leçon de devoir */
+  function devFinalHTML(r){
+    if(!curDev)return '';
+    var d=devFind(curDev); if(!d)return '';
+    var isCtl=curBtn==='ctl-'+curDev;
+    var next=isCtl?(r>=.8?'<p class="rec good">Contrôle réussi ! Préviens papa : « J\'ai fini mon devoir sur '+d.titre.toLowerCase()+' ». Il demandera à Claude de vérifier, et ton dernier monstre sera débloqué.</p>':'<p class="rec">Il faut 80 % pour valider. Relis le rappel et refais le contrôle : les questions changent et insistent sur tes erreurs.</p>')
+      :'<p class="rec">Prochaine étape : le <b>contrôle</b> (80 % pour valider).</p>';
+    return next+'<div class="papa"><b>Comment tu te sens sur cette leçon ?</b><div class="actions" id="autoev"><button class="btn" type="button" data-a="Je sais bien">😀 Je sais bien</button> <button class="btn" type="button" data-a="Presque">😐 Presque</button> <button class="btn" type="button" data-a="Pas encore">😟 Pas encore</button></div><p class="note" id="aem"></p></div>';
+  }
+  function bindAutoEval(){
+    var box=document.getElementById('autoev'); if(!box)return;
+    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+      logEv({type:'score',score:b.dataset.a,detail:'Auto-évaluation : '+curLesson});
+      box.querySelectorAll('button').forEach(function(x){x.disabled=true;x.classList.toggle('sel',x===b);});
+      document.getElementById('aem').textContent=b.dataset.a==='Je sais bien'?'Super ! Le contrôle va le vérifier.':'Merci de le dire. Relis le rappel (bouton en haut), puis refais un essai.';
+    });});
+  }
+
   /* =========================== MÉMORISER ET SE DÉPASSER =========================== */
   /* cartes accomplies : meilleur score par carte de l'accueil */
   var best=load(K('rev_best'),{}), curBtn='';
@@ -1487,10 +1682,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     });
   }
   function home(){
-    clearInterval(gameT);
+    clearInterval(gameT); curDev=null;
     title.textContent='Mes révisions';
     memo.hidden=true; memoBtn.hidden=true; homeBtn.hidden=true; stepsWrap.hidden=true;
-    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'+rappelHTML()+missionHTML()
+    app.innerHTML='<div class="card"><div class="hero"><p>Révise pour attraper les '+ALL.length+' créatures !</p><span class="stars">★ '+totalStars+'</span></div>'+devRewards()+devoirsHTML()+rappelHTML()+missionHTML()+'<h2>Mes révisions</h2>'
       +(prof==='eliott'
         ?'<div class="lessons"><button class="lesson" type="button" id="go-verbe"><b>Le verbe</b><span>radical et terminaison</span></button>'
          +'<button class="lesson l2" type="button" id="go-det"><b>Le déterminant</b><span>le, la, un, une, les, des…</span></button>'
@@ -1511,6 +1706,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     function on(id,f){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){curBtn=id;f();});}
     app.querySelectorAll('.lessons .lesson[id]').forEach(function(b){b.insertAdjacentHTML('beforeend',badgeHTML(b.id));});
     on('go-rappel',startRappel);
+    devList().forEach(function(d){var L=DEVL[d.lecon];if(!L)return;on('dev-'+d.id,L.start);on('ctl-'+d.id,function(){startControle(d.id);});});
     on('misOk',function(){misDone[today()]=1;save(K('rev_mis'),misDone);addStars(4);curLesson='Mission maison';logEv({type:'score',score:'faite',detail:'Mission maison : '+missionToday()});home();});
     on('go-masses',startMasses);on('go-seg',startSegment);on('go-imp',startImparfait);on('go-train',startTrain);
     on('gift',function(){save(K('rev_gift'),1);capsuleGame(.75);});
@@ -1532,13 +1728,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
     var msg=r===1?'Sans faute : bravo, tu maîtrises ta leçon !':r>=.75?'Très bien ! Encore un essai pour viser le sans faute.':r>=.5?'Bien joué. Relis le rappel et recommence.':'Courage ! Relis le rappel, puis recommence.';
     var recH=saveBest(r), papaH=sc.length>1?papaHTML(sc,tot,labels):'';
     var li='';for(i=0;i<sc.length;i++)li+='<li><span>'+labels[i]+'</span><span>'+sc[i]+' / '+tot[i]+'</span></li>';
-    app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p>'+recH+'<ul>'+li+'</ul>'+papaH
+    app.innerHTML='<div class="card final"><h2>Ton score</h2><div class="big">'+total+' / '+max+'</div><p>'+msg+'</p>'+recH+devFinalHTML(r)+'<ul>'+li+'</ul>'+papaH
       +'<p><span class="stars">★ '+totalStars+' étoiles</span> &nbsp; '+nbCaught()+' / '+ALL.length+' créatures</p>'
       +bonus+teamHTML()
       +'<div class="actions" style="justify-content:center"><button class="btn primary" type="button" id="again">Recommencer</button> <button class="btn" type="button" id="toHome">Accueil</button></div></div>';
     document.getElementById('again').addEventListener('click',again);
     document.getElementById('toHome').addEventListener('click',home);
     var cb=document.getElementById('capsule'); if(cb)cb.addEventListener('click',function(){capsuleGame(r);});
+    bindAutoEval();
     var e2=document.getElementById('eclair2'); if(e2)e2.addEventListener('click',function(){curBtn='go-eclair';startEclair();});
   }
   /* mini-jeu : toucher « Lance ! » quand le curseur est dans la zone verte ; la zone s'agrandit à chaque raté */
